@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🦕 DinoAprende TEA</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<style>
+/* ================================================================
+   VARIABLES
+================================================================ */
+:root {
+  --cp:#88D4AB; --cd:#7BC67E; --cdd:#5BA870;
+  --pink:#FFB3BA; --blue:#BAE1FF; --yellow:#FFFFBA;
+  --purple:#E8BAFF; --orange:#FFD9BA; --green:#BAFFC9;
+  --bg:#F0FFF4; --bg2:#FFF5F5; --text:#3a3a3a; --soft:#7A7A7A;
+  --white:#FFFFFF; --red:#FF6B6B; --gold:#FFD700;
+  --tutor-bg:#1a1a2e; --tutor-accent:#7BC8E8; --tutor-gold:#FFD700;
+  --r-lg:24px; --r-md:16px; --r-sm:10px;
+  --shadow:0 8px 32px rgba(0,0,0,.08); --shadow-card:0 4px 20px rgba(0,0,0,.10);
+  --font:'Nunito',sans-serif; --tr:all .3s cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:18px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .5s}
+body.theme-ocean{--bg:#EBF8FF;--bg2:#E0F7FA;--cp:#7BC8E8}
+body.theme-sunset{--bg:#FFF0F0;--bg2:#FFF5EE;--cp:#E88080}
+body.theme-forest{--bg:#F0FFF4;--bg2:#F0FFF8;--cp:#68C87E}
+body.font-small{font-size:14px} body.font-large{font-size:22px}
+body.calm-mode *{animation-play-state:paused!important;transition:none!important}
+body.calm-mode .stars-bg{display:none}
+button{cursor:pointer;font-family:var(--font)}
+
+/* ================================================================
+   KEYFRAMES
+================================================================ */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes bounceSlow{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes twinkle{0%{opacity:.2;transform:scale(.8)}100%{opacity:1;transform:scale(1.2)}}
+@keyframes bubblePop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalSlideIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes celebrate{0%{transform:scale(1) rotate(0)}25%{transform:scale(1.1) rotate(-5deg)}50%{transform:scale(1.15) rotate(5deg)}75%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-12px) rotate(2deg)}66%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes popIn{0%{transform:scale(0) rotate(-15deg);opacity:0}70%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes heartbeat{0%{transform:scale(1)}14%{transform:scale(1.15)}28%{transform:scale(1)}42%{transform:scale(1.1)}70%{transform:scale(1)}}
+@keyframes tutorPulse{0%,100%{box-shadow:0 0 0 0 rgba(123,200,232,.5)}50%{box-shadow:0 0 0 8px rgba(123,200,232,0)}}
+@keyframes indicatorBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.1)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes compTag{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+
+.bounce{animation:bounce 1.8s ease-in-out infinite}
+.bounce-slow{animation:bounceSlow 2.5s ease-in-out infinite}
+.float{animation:float 3s ease-in-out infinite}
+.celebrate{animation:celebrate .6s ease-in-out}
+.shake{animation:shake .5s ease-in-out}
+.pop-in{animation:popIn .5s cubic-bezier(.34,1.56,.64,1) forwards}
+.heartbeat{animation:heartbeat 1.5s ease-in-out infinite}
+.fade-in{animation:fadeIn .4s ease forwards}
+.fade-in-up{animation:fadeInUp .4s ease forwards}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.15s}.delay-3{animation-delay:.2s}
+.delay-4{animation-delay:.25s}.delay-5{animation-delay:.3s}.delay-6{animation-delay:.35s}
+
+/* ================================================================
+   SCREENS
+================================================================ */
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* ================================================================
+   WELCOME
+================================================================ */
+#welcome-screen{
+  background:linear-gradient(160deg,#E8F8F0 0%,#FFF0F5 50%,#EEF5FF 100%);
+  align-items:center;justify-content:center;position:relative;overflow:hidden
+}
+.stars-bg{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;width:8px;height:8px;border-radius:50%;background:#FFD700;animation:twinkle 2s infinite alternate}
+.star:nth-child(1){top:10%;left:10%;width:10px;height:10px}
+.star:nth-child(2){top:20%;left:85%;width:6px;height:6px;animation-delay:.4s}
+.star:nth-child(3){top:55%;left:5%;animation-delay:.8s}
+.star:nth-child(4){top:75%;left:90%;width:12px;height:12px;animation-delay:1.2s}
+.star:nth-child(5){top:40%;left:92%;width:7px;height:7px;animation-delay:.6s}
+.star:nth-child(6){top:85%;left:15%;width:9px;height:9px;animation-delay:1s}
+.welcome-container{display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 20px;width:100%;max-width:600px;z-index:1}
+.main-title{font-size:clamp(2rem,6vw,3.5rem);font-weight:900;color:var(--cd);text-shadow:3px 3px 0 #5BA870,0 4px 15px rgba(123,198,126,.3);letter-spacing:-1px;text-align:center}
+.main-subtitle{font-size:clamp(1rem,3vw,1.3rem);color:var(--soft);font-weight:600;text-align:center}
+.dino-scene{display:flex;align-items:flex-end;gap:16px}
+.speech-bubble{background:white;border-radius:20px 20px 20px 4px;padding:14px 18px;box-shadow:var(--shadow-card);max-width:240px;position:relative;border:3px solid var(--cp);animation:bubblePop .5s cubic-bezier(.34,1.56,.64,1)}
+.speech-bubble::after{content:'';position:absolute;bottom:-14px;right:24px;border:14px solid transparent;border-top-color:var(--cp)}
+.speech-bubble::before{content:'';position:absolute;bottom:-10px;right:26px;z-index:1;border:12px solid transparent;border-top-color:white}
+.speech-bubble p{font-size:.95rem;color:var(--text);line-height:1.5;font-weight:600}
+.name-input-section{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.name-input-section label{font-size:1.1rem;font-weight:700}
+.name-input{width:100%;max-width:340px;padding:14px 20px;border:3px solid var(--cp);border-radius:var(--r-md);font-family:var(--font);font-size:1.1rem;font-weight:600;color:var(--text);background:white;outline:none;transition:var(--tr);text-align:center;box-shadow:var(--shadow-card)}
+.name-input:focus{border-color:var(--cdd);transform:scale(1.02);box-shadow:0 0 0 4px rgba(123,198,126,.2)}
+
+/* PROFILE */
+#profile-screen{background:linear-gradient(160deg,#E8F8F0,#FFF0F5,#EEF5FF);align-items:center;justify-content:center;padding:30px 20px}
+.profile-container{width:100%;max-width:600px;display:flex;flex-direction:column;gap:20px}
+.profile-section{background:white;border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-card)}
+.profile-section h3{font-size:1.05rem;font-weight:800;margin-bottom:14px}
+.age-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.age-btn{background:var(--bg);border:3px solid #eee;border-radius:var(--r-md);padding:14px 10px;font-family:var(--font);font-weight:700;font-size:.9rem;color:var(--text);transition:var(--tr);text-align:center}
+.age-btn:hover,.age-btn.selected{border-color:var(--cd);background:var(--green);transform:scale(1.03)}
+.age-btn .age-emoji{font-size:1.8rem;display:block;margin-bottom:4px}
+.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.level-btn{background:var(--bg);border:3px solid #eee;border-radius:var(--r-md);padding:14px 8px;font-family:var(--font);font-weight:700;font-size:.82rem;color:var(--text);transition:var(--tr);text-align:center;line-height:1.4}
+.level-btn:hover,.level-btn.selected{border-color:var(--cd);transform:scale(1.03)}
+.level-btn.l1.selected{background:#BAFFC9;border-color:#5BA870}
+.level-btn.l2.selected{background:#BAE1FF;border-color:#5588CC}
+.level-btn.l3.selected{background:#FFB3BA;border-color:#CC5566}
+.level-icon{font-size:1.6rem;display:block;margin-bottom:4px}
+.profile-note{background:#FFF8E1;border:2px solid #FFD700;border-radius:var(--r-md);padding:14px 16px;font-size:.85rem;font-weight:600;color:#664400;line-height:1.5}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,#7BC67E,#5BA870);color:white;border:none;padding:16px 36px;border-radius:50px;font-family:var(--font);font-size:1.1rem;font-weight:800;transition:var(--tr);box-shadow:0 6px 20px rgba(91,168,112,.4);display:flex;align-items:center;gap:10px;justify-content:center}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 30px rgba(91,168,112,.5)}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary-sm{background:linear-gradient(135deg,#7BC67E,#5BA870);color:white;border:none;padding:10px 22px;border-radius:50px;font-family:var(--font);font-size:.9rem;font-weight:800;transition:var(--tr);display:inline-flex;align-items:center;gap:8px}
+.btn-primary-sm:hover{transform:scale(1.05)}
+.btn-next{background:white;border:2px solid var(--cp);color:var(--text);padding:10px 22px;border-radius:50px;font-family:var(--font);font-size:.9rem;font-weight:700;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;margin-top:12px}
+.btn-next:hover{background:var(--cp);color:white}
+
+/* ================================================================
+   MAIN SCREEN
+================================================================ */
+#main-screen{background:var(--bg)}
+.app-header{background:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.06);position:sticky;top:0;z-index:100;border-bottom:3px solid var(--cp)}
+.app-name{font-size:1.3rem;font-weight:900;color:var(--cd)}
+.greeting-badge{background:var(--bg);border:2px solid var(--cp);border-radius:50px;padding:6px 16px;font-size:.88rem;font-weight:600;color:var(--text)}
+.header-right{display:flex;align-items:center;gap:8px}
+.stars-counter{background:#FFF8E1;border:2px solid #FFD700;border-radius:50px;padding:6px 12px;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.btn-settings{background:var(--cp);color:white;border:none;width:38px;height:38px;border-radius:50%;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.btn-settings:hover{transform:rotate(90deg);background:var(--cdd)}
+
+/* TUTOR BUTTON IN HEADER */
+.btn-tutor{background:transparent;border:2px solid #ddd;color:var(--soft);width:38px;height:38px;border-radius:50%;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:var(--tr);position:relative}
+.btn-tutor:hover{border-color:#7BC8E8;color:#7BC8E8}
+.btn-tutor.active{background:#1a1a2e;border-color:var(--tutor-accent);color:var(--tutor-accent);animation:tutorPulse 2s infinite}
+
+/* TUTOR MODE BANNER */
+.tutor-banner{background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;padding:6px 18px;display:flex;align-items:center;justify-content:space-between;font-size:.78rem;font-weight:700;display:none}
+.tutor-banner.visible{display:flex}
+.tutor-banner-label{display:flex;align-items:center;gap:6px;color:var(--tutor-accent)}
+.tutor-banner-close{background:rgba(255,255,255,.1);border:none;color:white;border-radius:50px;padding:3px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
+
+.main-content{flex:1;padding:18px;padding-bottom:90px;max-width:1000px;margin:0 auto;width:100%}
+
+/* DINO ASISTENTE */
+.dino-assistant{display:flex;align-items:flex-end;gap:14px;margin-bottom:20px;background:white;border-radius:var(--r-lg);padding:14px 18px;box-shadow:var(--shadow-card);border:2px solid var(--cp)}
+.assistant-bubble{flex:1;background:var(--bg);border-radius:16px 16px 16px 4px;padding:10px 14px;border:2px solid var(--cp)}
+.assistant-bubble p{font-size:.95rem;font-weight:700;color:var(--text);line-height:1.4}
+.dino-mini{width:78px;height:86px;cursor:pointer;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(123,198,126,.3));transition:var(--tr)}
+.dino-mini:hover{transform:scale(1.1)}
+
+/* SECTION TITLE */
+.section-title{font-size:1.05rem;font-weight:900;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* MODULES GRID */
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:16px;margin-bottom:24px}
+.module-card{background:var(--card-color,#BAFFC9);border-radius:var(--r-lg);padding:20px 16px;cursor:pointer;transition:var(--tr);position:relative;overflow:visible;box-shadow:var(--shadow-card);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.module-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 12px 40px rgba(0,0,0,.15);border-color:var(--card-dark,#7ecc8f)}
+.module-card:active{transform:scale(.97)}
+.module-icon{font-size:2.6rem;line-height:1;margin-bottom:2px}
+.module-card h3{font-size:1.05rem;font-weight:800;color:#3a3a3a}
+.module-card p{font-size:.78rem;font-weight:600;color:#5a5a5a;line-height:1.3}
+.module-badge{position:absolute;top:8px;right:8px;background:var(--red);color:white;font-size:.6rem;font-weight:800;padding:3px 7px;border-radius:50px;text-transform:uppercase}
+.module-badge.tea{background:#7BC8E8}
+
+/* ====== TUTOR INDICATOR (💡 on card) ====== */
+.tutor-indicator{
+  position:absolute;top:-10px;left:-10px;
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  border:2px solid var(--tutor-accent);
+  display:none;align-items:center;justify-content:center;
+  font-size:.95rem;cursor:pointer;z-index:10;
+  animation:indicatorBounce 2s ease-in-out infinite;
+  box-shadow:0 2px 8px rgba(123,200,232,.4);
+  transition:transform .2s;
+}
+.tutor-indicator:hover{transform:scale(1.2)!important}
+body.tutor-mode .tutor-indicator{display:flex}
+.tutor-indicator-tooltip{
+  position:absolute;top:36px;left:0;
+  background:#1a1a2e;color:white;font-size:.65rem;font-weight:700;
+  padding:4px 8px;border-radius:6px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.tutor-indicator:hover .tutor-indicator-tooltip{opacity:1}
+
+/* ================================================================
+   MODAL BASE
+================================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .3s ease}
+.modal-overlay.hidden{display:none}
+.modal-box{background:white;border-radius:var(--r-lg);padding:26px;width:100%;max-width:660px;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:modalSlideIn .4s cubic-bezier(.34,1.56,.64,1)}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--red);color:white;border:none;width:34px;height:34px;border-radius:50%;font-size:.9rem;transition:var(--tr);display:flex;align-items:center;justify-content:center}
+.modal-close:hover{transform:scale(1.1) rotate(90deg);background:#e05555}
+
+/* ================================================================
+   FICHA PEDAGÓGICA (TUTOR MODAL)
+================================================================ */
+.ficha-modal-box{max-width:680px;background:linear-gradient(165deg,#1a1a2e,#16213e);color:white;border:2px solid var(--tutor-accent)}
+.ficha-modal-box .modal-close{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2)}
+.ficha-header{text-align:center;margin-bottom:20px}
+.ficha-header .module-emoji-big{font-size:4rem;display:block;margin-bottom:8px}
+.ficha-header h2{font-size:1.4rem;font-weight:900;color:white}
+.ficha-header .tutor-only-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(123,200,232,.2);border:1px solid var(--tutor-accent);border-radius:50px;padding:4px 12px;font-size:.72rem;font-weight:700;color:var(--tutor-accent);margin-top:6px}
+.ficha-section{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:16px;margin-bottom:14px}
+.ficha-section h3{font-size:.85rem;font-weight:800;color:var(--tutor-accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ficha-section p{font-size:.85rem;font-weight:600;color:rgba(255,255,255,.85);line-height:1.6}
+.competency-tags{display:flex;flex-wrap:wrap;gap:6px}
+.comp-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:50px;font-size:.72rem;font-weight:800;animation:compTag .3s ease forwards;opacity:0}
+.comp-tag.ccl{background:#FFB3BA33;border:1px solid #FFB3BA;color:#FFB3BA}
+.comp-tag.stem{background:#BAE1FF33;border:1px solid #BAE1FF;color:#BAE1FF}
+.comp-tag.cd{background:#E8BAFF33;border:1px solid #E8BAFF;color:#E8BAFF}
+.comp-tag.cpsaa{background:#BAFFC933;border:1px solid #BAFFC9;color:#BAFFC9}
+.comp-tag.cc{background:#FDCB6E33;border:1px solid #FDCB6E;color:#FDCB6E}
+.comp-tag.ce{background:#FFD9BA33;border:1px solid #FFD9BA;color:#FFD9BA}
+.comp-tag.ccec{background:#E8BAFF33;border:1px solid #E8BAFF;color:#E8BAFF}
+.comp-tag.cp{background:#C9FFE533;border:1px solid #C9FFE5;color:#C9FFE5}
+.montessori-box{background:rgba(123,200,232,.1);border:1px solid rgba(123,200,232,.3);border-radius:var(--r-sm);padding:12px}
+.montessori-box .material-name{font-size:.9rem;font-weight:800;color:var(--tutor-accent);margin-bottom:4px}
+.montessori-box p{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.8);line-height:1.5}
+.montessori-disclaimer{background:rgba(255,200,0,.1);border:1px solid rgba(255,200,0,.3);border-radius:var(--r-sm);padding:10px 12px;font-size:.78rem;font-weight:600;color:rgba(255,200,0,.9);line-height:1.5;margin-top:8px}
+.skills-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.skills-list li{font-size:.83rem;font-weight:600;color:rgba(255,255,255,.85);display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.skills-list li::before{content:'→';color:var(--tutor-accent);flex-shrink:0}
+.tip-highlight{background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);border-radius:var(--r-sm);padding:10px 12px;font-size:.82rem;font-weight:700;color:rgba(255,215,0,.95);line-height:1.5;margin-top:8px}
+.age-range-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.age-range-pill{padding:4px 10px;border-radius:50px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8)}
+.age-range-pill.match{background:var(--tutor-accent);border-color:var(--tutor-accent);color:#1a1a2e}
+
+/* ================================================================
+   TUTOR ACTIVATION MODAL
+================================================================ */
+.tutor-activation-box{max-width:400px;text-align:center;padding:36px 30px}
+.tutor-act-emoji{font-size:4rem;display:block;margin-bottom:12px}
+.tutor-act-title{font-size:1.3rem;font-weight:900;margin-bottom:8px}
+.tutor-act-desc{font-size:.88rem;color:var(--soft);font-weight:600;margin-bottom:20px;line-height:1.5}
+.tutor-act-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-tutor-confirm{background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border:2px solid var(--tutor-accent);padding:12px 24px;border-radius:50px;font-family:var(--font);font-size:.95rem;font-weight:800;transition:var(--tr)}
+.btn-tutor-confirm:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(123,200,232,.3)}
+.btn-cancel-sm{background:none;border:2px solid #ddd;color:var(--soft);padding:12px 24px;border-radius:50px;font-family:var(--font);font-size:.95rem;font-weight:700;transition:var(--tr)}
+.btn-cancel-sm:hover{border-color:var(--red);color:var(--red)}
+
+/* ================================================================
+   SETTINGS / NAV (same as before)
+================================================================ */
+.settings-box h2{font-size:1.5rem;font-weight:900;margin-bottom:20px}
+.settings-section{margin-bottom:20px;padding-bottom:20px;border-bottom:2px dashed #eee}
+.settings-section:last-child{border-bottom:none}
+.settings-section h3{font-size:.95rem;font-weight:800;margin-bottom:10px}
+.theme-options{display:flex;gap:8px;flex-wrap:wrap}
+.theme-btn{padding:9px 16px;border:3px solid transparent;border-radius:var(--r-sm);font-family:var(--font);font-size:.85rem;font-weight:700;cursor:pointer;transition:var(--tr);color:#4a4a4a}
+.theme-btn:hover,.theme-btn.active{border-color:var(--cd);transform:scale(1.05)}
+.volume-control{display:flex;align-items:center;gap:12px}
+.volume-control input{flex:1;accent-color:var(--cd)}
+.font-options{display:flex;gap:8px}
+.font-options button{flex:1;padding:9px;border:3px solid #ddd;border-radius:var(--r-sm);font-family:var(--font);font-weight:700;background:white;transition:var(--tr);color:var(--text)}
+.font-options button.active,.font-options button:hover{border-color:var(--cd);background:var(--bg)}
+.toggle-switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600}
+.toggle-switch input{display:none}
+.toggle-slider{width:52px;height:26px;background:#ddd;border-radius:50px;position:relative;transition:background .3s;flex-shrink:0}
+.toggle-slider::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:3px;left:3px;transition:left .3s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle-switch input:checked + .toggle-slider{background:var(--cd)}
+.toggle-switch input:checked + .toggle-slider::after{left:29px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:3px solid var(--cp);box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:100}
+.nav-btn{flex:1;background:none;border:none;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--font);font-size:.65rem;font-weight:700;color:#aaa;transition:var(--tr)}
+.nav-btn i{font-size:1.2rem}
+.nav-btn.active,.nav-btn:hover{color:var(--cd);transform:translateY(-2px)}
+
+/* ================================================================
+   MODULE ACTIVITY SHARED
+================================================================ */
+.module-activity{display:flex;flex-direction:column;gap:16px}
+.activity-header{text-align:center}
+.activity-header h2{font-size:1.5rem;font-weight:900;color:var(--text);margin-bottom:4px}
+.activity-intro{font-size:.9rem;color:var(--soft);font-weight:600}
+.dino-instruction{background:var(--bg);border:2px solid var(--cp);border-radius:var(--r-md);padding:12px 16px;text-align:center;font-weight:700;font-size:1rem}
+.correct-answer{animation:heartbeat .6s ease;box-shadow:0 0 0 4px #7BC67E;border-color:#7BC67E!important}
+.wrong-answer{animation:shake .5s ease;box-shadow:0 0 0 4px #FF6B6B}
+/* Colores */
+.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.color-btn{border:4px solid transparent;border-radius:var(--r-md);padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:var(--tr);font-family:var(--font)}
+.color-btn:hover{transform:scale(1.08);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.color-emoji{font-size:1.8rem} .color-name{font-size:.78rem;font-weight:800;color:#3a3a3a}
+/* Emociones */
+.emotions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.emotion-card{background:white;border:3px solid transparent;border-radius:var(--r-md);padding:16px 8px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow-card)}
+.emotion-card:hover{border-color:var(--em-color,#ddd);transform:translateY(-4px) scale(1.05)}
+.emotion-emoji{font-size:2.8rem} .emotion-name{font-size:.82rem;font-weight:800}
+.emotion-detail.hidden{display:none}
+.emotion-detail-card{border:3px solid;border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.emotion-big{font-size:4rem} .emotion-detail-card h3{font-size:1.3rem;font-weight:900}
+.emotion-tips{background:white;border-radius:var(--r-sm);padding:12px;width:100%;text-align:left}
+.emotion-tips ul{margin-top:6px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+/* Números */
+.number-display{text-align:center;background:var(--bg);border-radius:var(--r-lg);padding:20px}
+.big-number{font-size:5rem;font-weight:900;color:var(--cd);line-height:1}
+.number-word{font-size:1.6rem;font-weight:800} .number-objects{font-size:1.5rem;line-height:1.6;min-height:40px}
+.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.number-btn{background:white;border:2px solid var(--cp);border-radius:var(--r-sm);padding:12px 6px;font-family:var(--font);font-size:1.2rem;font-weight:900;transition:var(--tr)}
+.number-btn:hover{background:var(--cp);color:white;transform:scale(1.05)}
+.count-activity{background:white;border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-card)}
+.count-activity h3{font-size:1rem;font-weight:800;margin-bottom:10px}
+.count-display{font-size:1.8rem;text-align:center;padding:10px;min-height:50px}
+.count-options{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.count-opt{background:var(--bg);border:3px solid var(--cp);border-radius:var(--r-md);padding:12px 20px;font-family:var(--font);font-size:1.3rem;font-weight:900;transition:var(--tr)}
+.count-opt:hover{background:var(--cp);color:white}
+/* Rutinas */
+.routines-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.routine-tab{background:white;border:2px solid var(--cp);border-radius:50px;padding:7px 14px;font-family:var(--font);font-size:.82rem;font-weight:700;cursor:pointer;transition:var(--tr)}
+.routine-tab.active,.routine-tab:hover{background:var(--cp);color:white}
+.routine-card{background:white;border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-card)}
+.routine-card h3{font-size:1.1rem;font-weight:800;margin-bottom:12px}
+.routine-steps{display:flex;flex-direction:column;gap:8px}
+.routine-step{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:var(--r-sm);padding:10px 14px;cursor:pointer;transition:var(--tr);border:2px solid transparent}
+.routine-step:hover{border-color:var(--cp);transform:translateX(4px)}
+.routine-step.completed{background:#E8F8F0;border-color:var(--cd)}
+.routine-step.completed .step-text{text-decoration:line-through;opacity:.7}
+.step-number{background:var(--cp);color:white;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0}
+.step-text{flex:1;font-weight:600;font-size:.9rem}
+.step-check{color:var(--cd);font-size:1.1rem;opacity:0;transition:opacity .3s}
+.routine-step.completed .step-check{opacity:1}
+/* Sonidos */
+.sound-play-area{text-align:center;padding:14px}
+.btn-big-play{background:linear-gradient(135deg,#7BC67E,#5BA870);color:white;border:none;width:90px;height:90px;border-radius:50%;font-size:1.8rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0 auto;box-shadow:0 8px 24px rgba(91,168,112,.4);font-family:var(--font);font-weight:700;transition:var(--tr)}
+.btn-big-play:hover{transform:scale(1.1)} .btn-big-play span{font-size:.72rem}
+.sound-hint{margin-top:10px;font-size:.9rem;font-weight:600;color:var(--soft)}
+.sounds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sound-option{background:white;border:3px solid var(--cp);border-radius:var(--r-md);padding:14px 6px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--font)}
+.sound-option:hover{transform:translateY(-4px);background:var(--bg)}
+.sound-emoji{font-size:2rem} .sound-label{font-size:.78rem;font-weight:700}
+/* Animales */
+.animals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.animal-card{background:white;border:3px solid #eee;border-radius:var(--r-md);padding:14px 6px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow-card)}
+.animal-card:hover{border-color:var(--cp);transform:translateY(-4px) scale(1.05)}
+.animal-emoji{font-size:2.2rem} .animal-name{font-size:.72rem;font-weight:700}
+.animal-detail.hidden{display:none}
+.animal-info-card{background:var(--bg);border-radius:var(--r-lg);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:3px solid var(--cp);animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.animal-big{font-size:4.5rem} .animal-info-card h3{font-size:1.3rem;font-weight:900}
+.animal-facts{background:white;border-radius:var(--r-sm);padding:10px 14px;width:100%;text-align:left}
+.fact-item{padding:5px 0;font-size:.85rem;font-weight:600;border-bottom:1px solid #f0f0f0}
+.fact-item:last-child{border-bottom:none}
+/* Formas */
+.shapes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shape-card{background:white;border:3px solid #eee;border-radius:var(--r-md);padding:18px 10px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-card)}
+.shape-card:hover{border-color:var(--shape-dark);transform:translateY(-4px)}
+.shape-name{font-size:.85rem;font-weight:800}
+.shape-detail.hidden{display:none}
+.shape-info-card{border:3px solid;border-radius:var(--r-lg);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.examples-row{margin-top:4px} .example-emoji{font-size:1.6rem;margin:0 3px}
+/* Abecedario */
+.alphabet-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.letter-btn{border:none;border-radius:var(--r-sm);padding:12px 4px;font-family:var(--font);font-size:1.2rem;font-weight:900;cursor:pointer;transition:var(--tr);color:#3a3a3a;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.letter-btn:hover{transform:translateY(-3px) scale(1.1);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.letter-display.hidden{display:none}
+.letter-card{border:4px solid;border-radius:var(--r-lg);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.big-letter{font-size:5rem;font-weight:900;line-height:1;text-shadow:4px 4px 0 rgba(0,0,0,.08)}
+.letter-lowercase{font-size:3rem;font-weight:700;color:var(--soft);line-height:1}
+.letter-example{font-size:1.3rem;font-weight:700}
+/* Pictogramas */
+.picto-intro-box{background:#FFF8E1;border:2px solid #FFD700;border-radius:var(--r-md);padding:12px 16px;font-size:.85rem;font-weight:600;color:#664400;line-height:1.5}
+.picto-categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.picto-cat-btn{background:white;border:2px solid var(--cp);border-radius:50px;padding:6px 14px;font-family:var(--font);font-size:.8rem;font-weight:700;cursor:pointer;transition:var(--tr)}
+.picto-cat-btn.active,.picto-cat-btn:hover{background:var(--cp);color:white}
+.picto-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.picto-card{background:white;border:3px solid #eee;border-radius:var(--r-md);padding:12px 6px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--shadow-card)}
+.picto-card:hover{border-color:var(--cd);transform:scale(1.05)}
+.picto-card.selected{border-color:var(--cd);background:var(--green)}
+.picto-emoji{font-size:2.4rem}
+.picto-label{font-size:.72rem;font-weight:800;text-align:center;background:#f5f5f5;border-radius:6px;padding:2px 6px;width:100%}
+.picto-phrase-bar{background:var(--green);border:2px solid var(--cd);border-radius:var(--r-md);padding:12px 16px;min-height:56px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.picto-phrase-item{background:white;border-radius:var(--r-sm);padding:6px 10px;font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,0,0,.1);cursor:pointer}
+.picto-phrase-item:hover{background:#FFB3BA}
+.picto-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* Historias */
+.story-select-btn{background:white;border:3px solid #eee;border-radius:var(--r-md);padding:14px 16px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:var(--tr);text-align:left;display:flex;align-items:center;gap:12px}
+.story-select-btn:hover{border-color:var(--cp);transform:translateX(4px)}
+.story-panel{background:linear-gradient(135deg,#F0FFF4,#EEF5FF);border:3px solid var(--cp);border-radius:var(--r-lg);padding:22px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:fadeIn .4s ease}
+.story-scene-emoji{font-size:5rem} .story-scene-text{font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.6;max-width:360px}
+.story-scene-hint{background:white;border-radius:50px;padding:6px 14px;font-size:.8rem;font-weight:600;color:var(--soft);border:2px solid #eee}
+.story-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.story-opt{background:white;border:3px solid #eee;border-radius:var(--r-md);padding:12px 10px;font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;transition:var(--tr);text-align:center}
+.story-opt:hover{border-color:var(--cp);background:var(--bg)}
+.story-opt.correct{border-color:#7BC67E;background:#E8F8F0}
+.story-opt.wrong{border-color:#FF6B6B;background:#FFF0F0}
+/* Autorregulación */
+.auto-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.auto-tab{background:white;border:2px solid #eee;border-radius:50px;padding:7px 14px;font-family:var(--font);font-size:.8rem;font-weight:700;cursor:pointer;transition:var(--tr)}
+.auto-tab.active,.auto-tab:hover{border-color:var(--cp);background:var(--cp);color:white}
+.auto-strategy-card{background:white;border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-card);display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:var(--tr);border:2px solid transparent}
+.auto-strategy-card:hover{border-color:var(--cp);transform:translateX(4px)}
+.auto-icon{font-size:2.4rem;flex-shrink:0} .auto-info{flex:1}
+.auto-info h4{font-size:.95rem;font-weight:800;margin-bottom:4px}
+.auto-info p{font-size:.82rem;color:var(--soft);font-weight:600;line-height:1.4}
+.breathing-box{background:linear-gradient(135deg,#E8F8F0,#EEF5FF);border:3px solid var(--cp);border-radius:var(--r-lg);padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.breathing-circle{width:100px;height:100px;border-radius:50%;background:var(--cp);display:flex;align-items:center;justify-content:center;font-size:3rem;transition:all 4s ease;cursor:pointer;box-shadow:0 0 0 10px rgba(136,212,171,.2)}
+.breathing-circle.expand{transform:scale(1.6);box-shadow:0 0 0 20px rgba(136,212,171,.15)}
+.breathing-label{font-size:1.1rem;font-weight:800} .breathing-steps{font-size:.85rem;font-weight:600;color:var(--soft)}
+
+/* ================================================================
+   RINCÓN FAMILIAR
+================================================================ */
+.familia-modal-box{max-width:700px}
+.familia-header{text-align:center;margin-bottom:20px}
+.familia-header h2{font-size:1.5rem;font-weight:900}
+.familia-header p{font-size:.88rem;color:var(--soft);font-weight:600;margin-top:4px}
+.familia-disclaimer{background:#FFF8E1;border-left:4px solid #FFD700;border-radius:var(--r-sm);padding:12px 16px;margin-bottom:20px;font-size:.82rem;font-weight:600;color:#664400;line-height:1.5}
+.familia-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.familia-tab{background:white;border:2px solid #eee;border-radius:50px;padding:7px 14px;font-family:var(--font);font-size:.78rem;font-weight:700;cursor:pointer;transition:var(--tr)}
+.familia-tab.active{background:var(--cp);border-color:var(--cp);color:white}
+.familia-tab:hover{border-color:var(--cp)}
+.familia-section{display:none}
+.familia-section.active{display:block;animation:fadeIn .3s ease}
+.info-accordion{display:flex;flex-direction:column;gap:8px}
+.accordion-item{background:white;border-radius:var(--r-md);box-shadow:var(--shadow-card);overflow:hidden}
+.accordion-header{width:100%;background:none;border:none;padding:14px 18px;font-family:var(--font);font-size:.92rem;font-weight:800;color:var(--text);display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;transition:background .2s}
+.accordion-header:hover{background:var(--bg)}
+.accordion-header .acc-icon{transition:transform .3s;font-size:.8rem}
+.accordion-header.open .acc-icon{transform:rotate(180deg)}
+.accordion-body{display:none;padding:0 18px 14px;font-size:.85rem;font-weight:600;color:var(--text);line-height:1.7}
+.accordion-body.open{display:block;animation:fadeIn .3s ease}
+.accordion-body ul{padding-left:18px;margin-top:6px}
+.accordion-body ul li{margin-bottom:4px}
+.accordion-body .tip-box{background:var(--green);border-radius:var(--r-sm);padding:10px 14px;margin-top:8px;font-size:.82rem;border-left:3px solid var(--cd)}
+.accordion-body .warning-box{background:#FFF0F0;border-radius:var(--r-sm);padding:10px 14px;margin-top:8px;font-size:.82rem;border-left:3px solid var(--red)}
+.age-tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.age-filter-btn{background:white;border:2px solid #ddd;border-radius:50px;padding:5px 12px;font-family:var(--font);font-size:.75rem;font-weight:700;cursor:pointer;transition:var(--tr);color:var(--soft)}
+.age-filter-btn.active{background:var(--cd);border-color:var(--cd);color:white}
+.level-badge-inline{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:50px;margin-right:4px}
+.badge-l1{background:#BAFFC9;color:#3a5a40} .badge-l2{background:#BAE1FF;color:#1a3a5a} .badge-l3{background:#FFB3BA;color:#5a1a2a}
+
+/* ================================================================
+   COMPETENCIAS TAB
+================================================================ */
+.comp-map-intro{background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
+.comp-map-intro h3{font-size:1.1rem;font-weight:900;margin-bottom:6px;color:var(--tutor-accent)}
+.comp-map-intro p{font-size:.85rem;font-weight:600;line-height:1.5;color:rgba(255,255,255,.85)}
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.comp-card{background:white;border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-card);border-left:5px solid var(--cc,#ddd)}
+.comp-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.comp-card-icon{font-size:1.8rem} .comp-card-code{font-size:.65rem;font-weight:800;padding:3px 8px;background:var(--cc,#ddd);border-radius:50px;color:white}
+.comp-card h4{font-size:.9rem;font-weight:900;color:var(--text)}
+.comp-card-desc{font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:10px;line-height:1.5}
+.comp-apps-row{display:flex;flex-wrap:wrap;gap:4px}
+.comp-app-tag{font-size:.68rem;font-weight:700;padding:3px 8px;background:var(--bg);border:1px solid #ddd;border-radius:50px;color:var(--text)}
+.lomloe-note{background:#FFF8E1;border:2px solid #FFD700;border-radius:var(--r-md);padding:14px;margin-bottom:16px;font-size:.82rem;font-weight:600;color:#664400;line-height:1.5}
+/* Montessori section */
+.montessori-section-intro{background:linear-gradient(135deg,#F0FFF4,#E8F8FF);border:2px solid var(--cp);border-radius:var(--r-lg);padding:18px;margin-bottom:16px}
+.montessori-section-intro h3{font-size:1rem;font-weight:900;margin-bottom:6px}
+.montessori-section-intro p{font-size:.85rem;font-weight:600;color:var(--soft);line-height:1.5}
+.montessori-grid{display:flex;flex-direction:column;gap:10px}
+.montessori-card{background:white;border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--shadow-card);border-left:4px solid var(--cd)}
+.montessori-card h4{font-size:.9rem;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.montessori-card p{font-size:.82rem;font-weight:600;color:var(--soft);line-height:1.5}
+.montessori-card .digital-adapt{font-size:.78rem;font-weight:700;color:var(--cdd);margin-top:6px}
+
+/* SENSORY BREAK */
+#sensory-break{position:fixed;inset:0;background:rgba(136,212,171,.95);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;text-align:center;padding:30px;animation:fadeIn .5s ease}
+#sensory-break.active{display:flex}
+.sensory-content h2{font-size:2rem;font-weight:900;color:white;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.sensory-content p{font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.9);margin-top:8px}
+.sensory-anim{width:120px;height:120px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:4rem;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 0 20px rgba(255,255,255,.2);transition:transform 4s ease;cursor:pointer}
+.sensory-close{background:white;color:var(--cd);border:none;padding:12px 30px;border-radius:50px;font-family:var(--font);font-size:1rem;font-weight:800;transition:var(--tr)}
+.sensory-close:hover{transform:scale(1.05)}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:999}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .color-grid{grid-template-columns:repeat(4,1fr)}
+  .emotions-grid{grid-template-columns:repeat(2,1fr)}
+  .animals-grid{grid-template-columns:repeat(3,1fr)}
+  .shapes-grid{grid-template-columns:repeat(2,1fr)}
+  .alphabet-grid{grid-template-columns:repeat(5,1fr)}
+  .sounds-grid{grid-template-columns:repeat(2,1fr)}
+  .picto-grid{grid-template-columns:repeat(3,1fr)}
+  .story-options{grid-template-columns:1fr}
+  .big-letter{font-size:3.5rem}
+  .level-grid{grid-template-columns:1fr}
+  .age-grid{grid-template-columns:1fr 1fr}
+  .modules-grid{grid-template-columns:repeat(2,1fr)}
+  .comp-grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){
+  .alphabet-grid{grid-template-columns:repeat(4,1fr)}
+  .color-grid{grid-template-columns:repeat(3,1fr)}
+  .picto-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome-screen" class="screen active">
+  <div class="stars-bg">
+    <div class="star"></div><div class="star"></div><div class="star"></div>
+    <div class="star"></div><div class="star"></div><div class="star"></div>
+  </div>
+  <div class="welcome-container">
+    <div><h1 class="main-title">🦕 DinoAprende</h1><p class="main-subtitle">¡Tu amigo Dino te ayuda a aprender!</p></div>
+    <div class="dino-scene">
+      <div class="speech-bubble"><p id="welcome-text">¡Hola! Soy <strong>Dino</strong> 🦕<br/>¡Vamos a aprender juntos!</p></div>
+      <div class="bounce" style="width:160px;height:180px;cursor:pointer;filter:drop-shadow(0 8px 20px rgba(123,198,126,.4))">
+        <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <ellipse cx="30" cy="170" rx="35" ry="14" fill="#7BC67E" transform="rotate(-20 30 170)"/>
+          <ellipse cx="105" cy="155" rx="55" ry="48" fill="#88D4AB"/>
+          <rect x="95" y="90" width="30" height="50" rx="15" fill="#88D4AB"/>
+          <ellipse cx="115" cy="78" rx="40" ry="35" fill="#7BC67E"/>
+          <circle cx="100" cy="68" r="12" fill="white"/><circle cx="128" cy="65" r="12" fill="white"/>
+          <circle cx="102" cy="69" r="7" fill="#333"/><circle cx="130" cy="66" r="7" fill="#333"/>
+          <circle cx="105" cy="66" r="2.5" fill="white"/><circle cx="133" cy="63" r="2.5" fill="white"/>
+          <ellipse cx="92" cy="80" rx="8" ry="5" fill="#FFB3BA" opacity=".7"/><ellipse cx="140" cy="77" rx="8" ry="5" fill="#FFB3BA" opacity=".7"/>
+          <path d="M 100 85 Q 118 98 138 85" stroke="#4a8c5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="108" y="87" width="7" height="6" rx="2" fill="white"/><rect x="118" y="89" width="7" height="6" rx="2" fill="white"/>
+          <polygon points="110,45 118,30 125,45" fill="#5BA870"/><polygon points="122,40 130,22 138,40" fill="#5BA870"/><polygon points="134,42 140,28 147,42" fill="#5BA870"/>
+          <ellipse cx="68" cy="145" rx="12" ry="22" fill="#7BC67E" transform="rotate(20 68 145)"/><ellipse cx="150" cy="140" rx="12" ry="22" fill="#7BC67E" transform="rotate(-15 150 140)"/>
+          <circle cx="58" cy="162" r="8" fill="#5BA870"/><circle cx="160" cy="155" r="8" fill="#5BA870"/>
+          <rect x="80" y="195" width="22" height="28" rx="11" fill="#7BC67E"/><rect x="112" y="195" width="22" height="28" rx="11" fill="#7BC67E"/>
+          <ellipse cx="91" cy="222" rx="16" ry="8" fill="#5BA870"/><ellipse cx="123" cy="222" rx="16" ry="8" fill="#5BA870"/>
+          <ellipse cx="108" cy="158" rx="32" ry="28" fill="#B8EAC8" opacity=".6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="name-input-section">
+      <label for="child-name">¿Cómo te llamas? 😊</label>
+      <input type="text" id="child-name" placeholder="Escribe tu nombre aquí..." maxlength="20" class="name-input"/>
+      <button class="btn-primary" onclick="goToProfile()"><i class="fas fa-arrow-right"></i> ¡Siguiente!</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile-screen" class="screen">
+  <div style="background:linear-gradient(160deg,#E8F8F0,#FFF0F5,#EEF5FF);flex:1;display:flex;align-items:center;justify-content:center;padding:30px 20px;">
+    <div class="profile-container">
+      <div style="text-align:center"><h2 style="font-size:1.8rem;font-weight:900;color:var(--cd)">👤 Configuración del perfil</h2><p style="font-size:1rem;color:var(--soft);font-weight:600">Esto adapta el contenido al niño/a</p></div>
+      <div class="profile-section">
+        <h3>📅 ¿Cuántos años tiene el niño/a?</h3>
+        <div class="age-grid">
+          <button class="age-btn" data-age="2-4" onclick="selectAge(this,'2-4')"><span class="age-emoji">🍼</span>2 – 4 años</button>
+          <button class="age-btn" data-age="5-7" onclick="selectAge(this,'5-7')"><span class="age-emoji">🎒</span>5 – 7 años</button>
+          <button class="age-btn" data-age="8-10" onclick="selectAge(this,'8-10')"><span class="age-emoji">📚</span>8 – 10 años</button>
+          <button class="age-btn" data-age="10+" onclick="selectAge(this,'10+')"><span class="age-emoji">🌱</span>10+ años</button>
+        </div>
+      </div>
+      <div class="profile-section">
+        <h3>🧩 Nivel de apoyo (TEA / DSM-5)</h3>
+        <div class="level-grid">
+          <button class="level-btn l1" data-level="1" onclick="selectLevel(this,1)"><span class="level-icon">🟢</span><strong>Nivel 1</strong><br/>Necesita apoyo<br/><small style="color:#7a7a7a">Lenguaje presente</small></button>
+          <button class="level-btn l2" data-level="2" onclick="selectLevel(this,2)"><span class="level-icon">🔵</span><strong>Nivel 2</strong><br/>Apoyo sustancial<br/><small style="color:#7a7a7a">Comunicación limitada</small></button>
+          <button class="level-btn l3" data-level="3" onclick="selectLevel(this,3)"><span class="level-icon">🔴</span><strong>Nivel 3</strong><br/>Apoyo muy sustancial<br/><small style="color:#7a7a7a">Comunicación mínima</small></button>
+        </div>
+      </div>
+      <div class="profile-note">⚕️ <strong>Nota:</strong> Esta app es complemento — nunca reemplaza terapia profesional (ABA, logopedia, TO, psicología).</div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="startApp()"><i class="fas fa-rocket"></i> ¡Vamos a aprender!</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN SCREEN -->
+<div id="main-screen" class="screen">
+  <!-- Tutor banner -->
+  <div class="tutor-banner" id="tutor-banner">
+    <div class="tutor-banner-label"><i class="fas fa-graduation-cap"></i> Modo Tutor activo — Solo visible para el educador</div>
+    <button class="tutor-banner-close" onclick="deactivateTutor()">Salir</button>
+  </div>
+  <header class="app-header">
+    <div class="header-left"><h2 class="app-name">🦕 DinoAprende</h2></div>
+    <div class="header-center"><div class="greeting-badge">Hola, <strong id="display-name">Amigo</strong>! 👋</div></div>
+    <div class="header-right">
+      <div class="stars-counter"><i class="fas fa-star" style="color:#FFD700"></i><span id="stars-count">0</span></div>
+      <!-- TUTOR BUTTON - subtle, in header -->
+      <button class="btn-tutor" id="btn-tutor" onclick="handleTutorClick()" title="Modo tutor (educadores)">
+        <i class="fas fa-graduation-cap"></i>
+      </button>
+      <button class="btn-settings" onclick="openSettings()"><i class="fas fa-cog"></i></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="dino-assistant">
+      <div class="assistant-bubble"><p id="assistant-text">¡Elige un módulo para empezar! 🌟</p></div>
+      <div class="dino-mini bounce-slow" onclick="dinoSpeak()">
+        <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <ellipse cx="30" cy="170" rx="35" ry="14" fill="#7BC67E" transform="rotate(-20 30 170)"/>
+          <ellipse cx="105" cy="155" rx="55" ry="48" fill="#88D4AB"/>
+          <rect x="95" y="90" width="30" height="50" rx="15" fill="#88D4AB"/>
+          <ellipse cx="115" cy="78" rx="40" ry="35" fill="#7BC67E"/>
+          <circle cx="100" cy="68" r="12" fill="white"/><circle cx="128" cy="65" r="12" fill="white"/>
+          <circle cx="102" cy="69" r="7" fill="#333"/><circle cx="130" cy="66" r="7" fill="#333"/>
+          <circle cx="105" cy="66" r="2.5" fill="white"/><circle cx="133" cy="63" r="2.5" fill="white"/>
+          <ellipse cx="92" cy="80" rx="8" ry="5" fill="#FFB3BA" opacity=".7"/><ellipse cx="140" cy="77" rx="8" ry="5" fill="#FFB3BA" opacity=".7"/>
+          <path d="M 100 85 Q 118 98 138 85" stroke="#4a8c5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="108" y="87" width="7" height="6" rx="2" fill="white"/><rect x="118" y="89" width="7" height="6" rx="2" fill="white"/>
+          <polygon points="110,45 118,30 125,45" fill="#5BA870"/><polygon points="122,40 130,22 138,40" fill="#5BA870"/><polygon points="134,42 140,28 147,42" fill="#5BA870"/>
+          <ellipse cx="68" cy="145" rx="12" ry="22" fill="#7BC67E" transform="rotate(20 68 145)"/><ellipse cx="150" cy="140" rx="12" ry="22" fill="#7BC67E" transform="rotate(-15 150 140)"/>
+          <circle cx="58" cy="162" r="8" fill="#5BA870"/><circle cx="160" cy="155" r="8" fill="#5BA870"/>
+          <rect x="80" y="195" width="22" height="28" rx="11" fill="#7BC67E"/><rect x="112" y="195" width="22" height="28" rx="11" fill="#7BC67E"/>
+          <ellipse cx="91" cy="222" rx="16" ry="8" fill="#5BA870"/><ellipse cx="123" cy="222" rx="16" ry="8" fill="#5BA870"/>
+          <ellipse cx="108" cy="158" rx="32" ry="28" fill="#B8EAC8" opacity=".6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+      <div class="profile-chip" id="profile-chip" style="display:inline-flex;align-items:center;gap:6px;background:var(--green);border:2px solid var(--cd);border-radius:50px;padding:4px 12px;font-size:.78rem;font-weight:700;color:#3a3a3a">🧩 Perfil...</div>
+      <button onclick="openSensoryBreak()" style="background:var(--purple);border:2px solid #c07ee8;border-radius:50px;padding:7px 16px;font-family:var(--font);font-size:.78rem;font-weight:700;color:#4a2a7a;display:flex;align-items:center;gap:6px"><i class="fas fa-spa"></i> Pausa sensorial</button>
+      <button onclick="openFamilia()" style="background:var(--pink);border:2px solid #e8838f;border-radius:50px;padding:7px 16px;font-family:var(--font);font-size:.78rem;font-weight:700;color:#7a1a2a;display:flex;align-items:center;gap:6px"><i class="fas fa-heart"></i> Rincón familiar</button>
+    </div>
+
+    <!-- MÓDULOS APRENDIZAJE -->
+    <div class="section-title"><i class="fas fa-graduation-cap" style="color:var(--cd)"></i> Módulos de aprendizaje</div>
+    <div class="modules-grid" id="modules-grid">
+      <div class="module-card" style="--card-color:#FFB3BA;--card-dark:#e8838f" onclick="openModule('colores')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('colores')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🎨</div><h3>Colores</h3><p>Aprende los colores del arcoíris</p>
+      </div>
+      <div class="module-card" style="--card-color:#BAFFC9;--card-dark:#7ecc8f" onclick="openModule('emociones')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('emociones')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">😊</div><h3>Emociones</h3><p>Reconoce cómo nos sentimos</p>
+      </div>
+      <div class="module-card" style="--card-color:#BAE1FF;--card-dark:#7ab8e8" onclick="openModule('numeros')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('numeros')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🔢</div><h3>Números</h3><p>Contemos juntos del 1 al 10</p>
+      </div>
+      <div class="module-card" style="--card-color:#FFFFBA;--card-dark:#e8e87e" onclick="openModule('rutinas')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('rutinas')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">⏰</div><h3>Rutinas</h3><p>Actividades del día a día</p>
+      </div>
+      <div class="module-card" style="--card-color:#E8BAFF;--card-dark:#c07ee8" onclick="openModule('sonidos')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('sonidos')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🎵</div><h3>Sonidos</h3><p>Escucha y aprende</p>
+      </div>
+      <div class="module-card" style="--card-color:#FFD9BA;--card-dark:#e8aa7e" onclick="openModule('animales')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('animales')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🐶</div><h3>Animales</h3><p>Conoce a los animales</p>
+      </div>
+      <div class="module-card" style="--card-color:#C9FFE5;--card-dark:#7ee8b5" onclick="openModule('formas')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('formas')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🔵</div><h3>Formas</h3><p>Círculos, cuadrados y más</p>
+      </div>
+      <div class="module-card" style="--card-color:#FFE5BA;--card-dark:#e8c07e" onclick="openModule('abecedario')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('abecedario')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🔤</div><h3>Abecedario</h3><p>Las letras del alfabeto</p>
+      </div>
+    </div>
+
+    <!-- MÓDULOS TEA -->
+    <div class="section-title"><i class="fas fa-puzzle-piece" style="color:#7BC8E8"></i> Módulos especializados TEA</div>
+    <div class="modules-grid">
+      <div class="module-card" style="--card-color:#BAE1FF;--card-dark:#7ab8e8" onclick="openModule('pictogramas')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('pictogramas')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🗣️</div><h3>Pictogramas</h3><p>Comunicación visual AAC</p>
+        <div class="module-badge tea">TEA</div>
+      </div>
+      <div class="module-card" style="--card-color:#E8BAFF;--card-dark:#c07ee8" onclick="openModule('historias')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('historias')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">📖</div><h3>Historias sociales</h3><p>Aprende situaciones del día</p>
+        <div class="module-badge tea">TEA</div>
+      </div>
+      <div class="module-card" style="--card-color:#BAFFC9;--card-dark:#7ecc8f" onclick="openModule('autorregulacion')">
+        <div class="tutor-indicator" onclick="event.stopPropagation();showFicha('autorregulacion')">💡<div class="tutor-indicator-tooltip">Ficha pedagógica</div></div>
+        <div class="module-icon">🧘</div><h3>Autorregulación</h3><p>Herramientas para la calma</p>
+        <div class="module-badge tea">TEA</div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="setNav(this,'home')"><i class="fas fa-home"></i><span>Inicio</span></button>
+    <button class="nav-btn" onclick="setNav(this,'progress')"><i class="fas fa-chart-bar"></i><span>Progreso</span></button>
+    <button class="nav-btn" onclick="openFamilia()"><i class="fas fa-heart"></i><span>Familia</span></button>
+    <button class="nav-btn" onclick="setNav(this,'profile')"><i class="fas fa-user"></i><span>Perfil</span></button>
+  </nav>
+</div>
+
+<!-- MODULE MODAL -->
+<div id="module-modal" class="modal-overlay hidden">
+  <div class="modal-box"><button class="modal-close" onclick="closeModule()"><i class="fas fa-times"></i></button><div id="module-content"></div></div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal-overlay hidden">
+  <div class="modal-box settings-box">
+    <button class="modal-close" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+    <h2>⚙️ Personalizar</h2>
+    <div class="settings-section"><h3>🎨 Tema</h3><div class="theme-options">
+      <button class="theme-btn active" data-theme="default" onclick="setTheme('default')" style="background:linear-gradient(135deg,#FFB3BA,#BAFFC9,#BAE1FF)">Arcoíris</button>
+      <button class="theme-btn" data-theme="ocean" onclick="setTheme('ocean')" style="background:linear-gradient(135deg,#BAE1FF,#C9FFE5)">Océano</button>
+      <button class="theme-btn" data-theme="sunset" onclick="setTheme('sunset')" style="background:linear-gradient(135deg,#FFB3BA,#FFD9BA)">Atardecer</button>
+      <button class="theme-btn" data-theme="forest" onclick="setTheme('forest')" style="background:linear-gradient(135deg,#BAFFC9,#C9FFE5)">Bosque</button>
+    </div></div>
+    <div class="settings-section"><h3>🔊 Volumen</h3><div class="volume-control"><i class="fas fa-volume-down"></i><input type="range" id="volume-slider" min="0" max="100" value="70" oninput="setVolume(this.value)"/><i class="fas fa-volume-up"></i></div></div>
+    <div class="settings-section"><h3>📏 Tamaño de texto</h3><div class="font-options">
+      <button onclick="setFontSize('small')">A pequeño</button>
+      <button onclick="setFontSize('medium')" class="active">A mediano</button>
+      <button onclick="setFontSize('large')">A grande</button>
+    </div></div>
+    <div class="settings-section"><h3>✨ Animaciones</h3><label class="toggle-switch"><input type="checkbox" id="animations-toggle" checked onchange="toggleAnimations(this.checked)"/><span class="toggle-slider"></span><span>Activar animaciones</span></label></div>
+    <div class="settings-section"><h3>🔔 Modo calma</h3><label class="toggle-switch"><input type="checkbox" id="calm-toggle" onchange="toggleCalmMode(this.checked)"/><span class="toggle-slider"></span><span>Modo sin distracciones</span></label></div>
+  </div>
+</div>
+
+<!-- TUTOR ACTIVATION MODAL -->
+<div id="tutor-modal" class="modal-overlay hidden">
+  <div class="modal-box tutor-activation-box">
+    <button class="modal-close" onclick="document.getElementById('tutor-modal').classList.add('hidden')"><i class="fas fa-times"></i></button>
+    <span class="tutor-act-emoji">🎓</span>
+    <div class="tutor-act-title">Modo Tutor / Educador</div>
+    <div class="tutor-act-desc">
+      Al activar este modo verás <strong>fichas pedagógicas</strong> en cada módulo con:<br/>
+      competencias LOMLOE, conexión Montessori, habilidades que se trabajan y consejos didácticos.<br/><br/>
+      <em>Este contenido es solo para el adulto — el niño no debería ver esta pantalla.</em>
+    </div>
+    <div class="tutor-act-btns">
+      <button class="btn-cancel-sm" onclick="document.getElementById('tutor-modal').classList.add('hidden')">Cancelar</button>
+      <button class="btn-tutor-confirm" onclick="activateTutor()"><i class="fas fa-graduation-cap"></i> Activar modo tutor</button>
+    </div>
+  </div>
+</div>
+
+<!-- FICHA PEDAGÓGICA MODAL -->
+<div id="ficha-modal" class="modal-overlay hidden">
+  <div class="modal-box ficha-modal-box">
+    <button class="modal-close" onclick="document.getElementById('ficha-modal').classList.add('hidden')"><i class="fas fa-times"></i></button>
+    <div id="ficha-content"></div>
+  </div>
+</div>
+
+<!-- RINCÓN FAMILIAR -->
+<div id="familia-modal" class="modal-overlay hidden">
+  <div class="modal-box familia-modal-box">
+    <button class="modal-close" onclick="closeFamilia()"><i class="fas fa-times"></i></button>
+    <div class="familia-header"><h2>💚 Rincón Familiar</h2><p>Información y estrategias para familias y cuidadores</p></div>
+    <div class="familia-disclaimer">⚕️ <strong>Recuerda:</strong> La terapia profesional es irremplazable. Este contenido es orientativo y complementario. <strong>La familia es el puente más poderoso entre la terapia y la vida real.</strong></div>
+    <div class="familia-tabs">
+      <button class="familia-tab active" onclick="showFamiliaTab('edad',this)">📅 Por edad</button>
+      <button class="familia-tab" onclick="showFamiliaTab('nivel',this)">🧩 Por nivel</button>
+      <button class="familia-tab" onclick="showFamiliaTab('dia',this)">🌞 Vida diaria</button>
+      <button class="familia-tab" onclick="showFamiliaTab('crisis',this)">🚨 Crisis</button>
+      <button class="familia-tab" onclick="showFamiliaTab('cuidador',this)">🫂 Autocuidado</button>
+      <button class="familia-tab" onclick="showFamiliaTab('competencias',this)">📚 Competencias</button>
+    </div>
+
+    <!-- TAB EDAD -->
+    <div class="familia-section active" id="tab-edad">
+      <div class="age-tab-row">
+        <button class="age-filter-btn active" onclick="filterAge(this,'all')">Todos</button>
+        <button class="age-filter-btn" onclick="filterAge(this,'2-4')">2–4 años</button>
+        <button class="age-filter-btn" onclick="filterAge(this,'5-7')">5–7 años</button>
+        <button class="age-filter-btn" onclick="filterAge(this,'8-10')">8–10 años</button>
+        <button class="age-filter-btn" onclick="filterAge(this,'10+')">10+ años</button>
+      </div>
+      <div class="info-accordion" id="edad-accordion">
+        <div class="accordion-item" data-ages="2-4">
+          <button class="accordion-header" onclick="toggleAccordion(this)">🍼 Etapa 2–4 años: Bases de comunicación y vínculo <i class="fas fa-chevron-down acc-icon"></i></button>
+          <div class="accordion-body">La intervención temprana antes de los 3 años tiene el mayor impacto neurológico documentado. A esta edad el aprendizaje es sensoriomotor predominantemente.<ul><li>🔁 <strong>Repetición en contextos reales</strong> — objetos reales, no abstracciones</li><li>👁️ <strong>Aprendizaje visual</strong> — fotos, pictogramas simples, colores contrastados</li><li>🤝 <strong>Juego paralelo e imitación</strong> — siéntate a su lado, sigue su juego</li><li>🎵 <strong>Ritmo y música</strong> — canciones cortas con gestos</li><li>⏳ <strong>Espera estructurada</strong> — 5-10 segundos después de hablar</li></ul><div class="tip-box">💡 La atención conjunta es la habilidad más predictiva del lenguaje futuro. Practica señalar, mostrar y compartir a diario.</div><div class="warning-box">⚠️ Sin balbuceo a los 12 meses, sin palabras a los 16, pérdida de habilidades: busca evaluación urgente.</div></div>
+        </div>
+        <div class="accordion-item" data-ages="5-7">
+          <button class="accordion-header" onclick="toggleAccordion(this)">🎒 Etapa 5–7 años: Comunicación funcional y escuela <i class="fas fa-chevron-down acc-icon"></i></button>
+          <div class="accordion-body"><ul><li>📋 <strong>Horarios visuales</strong> con pictogramas del día</li><li>🎯 <strong>Instrucciones en un paso</strong> — evita encadenar órdenes</li><li>⭐ <strong>Economía de fichas</strong> — sistemas de recompensa visual</li><li>📖 <strong>Historias sociales</strong> (Carol Gray) para situaciones escolares</li><li>🔤 <strong>Lectura global</strong> — muchos niños TEA leen antes de hablar</li></ul><div class="tip-box">💡 El AAC (comunicación aumentativa) NO inhibe el habla — la investigación muestra que la facilita.</div></div>
+        </div>
+        <div class="accordion-item" data-ages="8-10">
+          <button class="accordion-header" onclick="toggleAccordion(this)">📚 Etapa 8–10 años: Habilidades sociales y autorregulación <i class="fas fa-chevron-down acc-icon"></i></button>
+          <div class="accordion-body"><ul><li>🎭 <strong>Role-play guiado</strong> — practicar situaciones en casa</li><li>🗂️ <strong>Guiones verbales</strong> — frases prefabricadas para saludos y peticiones</li><li>📊 <strong>Termómetro emocional</strong> — escala 1-5 de activación</li></ul><div class="warning-box">⚠️ El "enmascaramiento" (camouflaging) en esta etapa genera burnout cognitivo. El meltdown al llegar a casa después de un "buen día" en el cole es completamente normal.</div></div>
+        </div>
+        <div class="accordion-item" data-ages="10+">
+          <button class="accordion-header" onclick="toggleAccordion(this)">🌱 Etapa 10+ años: Autonomía y preparación para la vida <i class="fas fa-chevron-down acc-icon"></i></button>
+          <div class="accordion-body"><ul><li>🏠 <strong>Habilidades de vida independiente</strong> en pasos concretos</li><li>💼 <strong>Exploración vocacional</strong> — intereses especiales como puerta profesional</li><li>🗣️ <strong>Auto-defensa</strong> — enseñar a comunicar las propias necesidades</li></ul><div class="tip-box">💡 El 70% de adultos TEA que trabajan lo hacen en áreas relacionadas con sus intereses especiales.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB NIVEL -->
+    <div class="familia-section" id="tab-nivel">
+      <div class="info-accordion">
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)"><span class="level-badge-inline badge-l1">Nivel 1</span> Necesita apoyo <i class="fas fa-chevron-down acc-icon"></i></button>
+        <div class="accordion-body"><ul><li>✅ Usa lenguaje literal — sarcasmos y metáforas generan confusión real</li><li>✅ Da 10-15 segundos antes de esperar respuesta</li><li>✅ Avisa cambios con antelación: "En 10 minutos salimos"</li><li>❌ No fuerces contacto visual — aumenta el estrés sin mejorar la comunicación</li></ul><div class="tip-box">💡 El meltdown al volver a casa después de un buen día en el colegio es normal — gastan toda la energía regulatoria manteniendo la fachada.</div></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)"><span class="level-badge-inline badge-l2">Nivel 2</span> Apoyo sustancial <i class="fas fa-chevron-down acc-icon"></i></button>
+        <div class="accordion-body"><ul><li>✅ Pictogramas en TODOS los espacios del hogar</li><li>✅ Frases cortas y directas: "Ahora comer. Luego baño."</li><li>✅ Usa el mismo sistema AAC que en terapia, TAMBIÉN en casa</li><li>❌ No quites el AAC "para que hable" — facilita el habla, no la inhibe</li></ul></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)"><span class="level-badge-inline badge-l3">Nivel 3</span> Apoyo muy sustancial <i class="fas fa-chevron-down acc-icon"></i></button>
+        <div class="accordion-body"><ul><li>✅ Las estereotipias tienen función autorreguladora — no las suprimas sin sustituirlas</li><li>✅ Crea un rincón de calma accesible siempre</li><li>❌ El silencio no significa "no entender" — muchos comprenden mucho más de lo que expresan</li></ul><div class="warning-box">⚠️ El cuidado de niños Nivel 3 es agotador. El respiro familiar y el apoyo de salud mental para cuidadores no es lujo — es necesidad médica.</div></div></div>
+      </div>
+    </div>
+
+    <!-- TAB DÍA -->
+    <div class="familia-section" id="tab-dia">
+      <div class="info-accordion">
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">🌙 Sueño <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body">El 80% de niños TEA tienen alteraciones del sueño.<ul><li>✅ Rutina IDÉNTICA cada noche, misma hora</li><li>✅ Evita pantallas 1h antes (bloquea melatonina)</li><li>✅ Ruido blanco, manta de peso (10% del peso corporal), oscuridad total</li></ul><div class="tip-box">💡 La melatonina pediátrica puede ser útil SIEMPRE bajo supervisión médica.</div></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">🍽️ Alimentación selectiva <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body">La selectividad es neuro-sensorial, no conductual.<ul><li>✅ No fuerces ni negocies comida en la mesa</li><li>✅ Exposición gradual sin presión (el alimento nuevo solo tiene que estar en el plato)</li><li>❌ No quites los alimentos seguros "para que tenga hambre"</li></ul></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">🏠 El hogar como entorno terapéutico <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body"><ul><li>✅ Zona de calma con objetos sensoriales seguros</li><li>✅ Horario visual del día con pictogramas</li><li>✅ Temporizadores visuales (Time Timer) para transiciones</li><li>✅ Iluminación regulable — la fluorescente puede ser insoportable</li></ul></div></div>
+      </div>
+    </div>
+
+    <!-- TAB CRISIS -->
+    <div class="familia-section" id="tab-crisis">
+      <div class="info-accordion">
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">🔴 Meltdown vs rabieta — son diferentes <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body"><strong>Meltdown:</strong> pérdida de control neurológica involuntaria. <strong>Shutdown:</strong> retirada total, igualmente involuntaria. <strong>Rabieta:</strong> conductual, el niño puede parar.<div class="warning-box">⚠️ Tratar un meltdown como rabieta (ignorar, castigar, negociar) es contraproducente y dañino.</div></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">🚦 Las 3 fases y qué hacer <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body"><strong>FASE 1 — Señales (rumbling):</strong> Actúa AQUÍ. Reduce estímulos, ofrece el rincón de calma, habla menos.<br/><strong>FASE 2 — Crisis activa:</strong><ul><li>✅ Garantiza seguridad física</li><li>✅ Habla lo mínimo posible</li><li>❌ No razonar ni negociar durante la crisis</li><li>❌ No castigar después — no hubo control voluntario</li></ul><strong>FASE 3 — Recuperación:</strong> Silencio, espacio y presencia tranquila.</div></div>
+      </div>
+    </div>
+
+    <!-- TAB AUTOCUIDADO -->
+    <div class="familia-section" id="tab-cuidador">
+      <div style="background:linear-gradient(135deg,#FFF0F5,#F0FFF4);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;text-align:center"><div style="font-size:3rem;margin-bottom:8px">🫂</div><h3 style="font-size:1.1rem;font-weight:900;margin-bottom:8px">Cuidar a quien cuida</h3><p style="font-size:.88rem;font-weight:600;color:var(--soft);line-height:1.5">El 87% de madres de niños con TEA presentan niveles de estrés comparables al TEPT. Cuidarte <strong>no es egoísmo — es supervivencia</strong>.</p></div>
+      <div class="info-accordion">
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">❤️ El duelo del diagnóstico <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body">El duelo por el hijo imaginado es real y válido. No contradice el amor. El llanto, el miedo, la rabia son respuestas normales — no debilidad.<div class="tip-box">💡 El apoyo psicológico para cuidadores debería ser parte del plan de tratamiento. Pídelo explícitamente.</div></div></div>
+        <div class="accordion-item"><button class="accordion-header" onclick="toggleAccordion(this)">⚡ Señales de burnout del cuidador <i class="fas fa-chevron-down acc-icon"></i></button><div class="accordion-body">Busca ayuda si experimentas: incapacidad de sentir emociones positivas, pensamientos de hacerse daño, aislamiento total, consumo de sustancias para "aguantar".<div class="warning-box">⚠️ Esto es una emergencia de salud mental. Línea de atención a la conducta suicida en España: <strong>024</strong></div></div></div>
+      </div>
+    </div>
+
+    <!-- TAB COMPETENCIAS -->
+    <div class="familia-section" id="tab-competencias">
+      <div class="lomloe-note">
+        📜 <strong>LOMLOE (Ley Orgánica 3/2020):</strong> El currículo de Educación Infantil en España define 8 competencias clave que deben desarrollarse entre los 0 y 6 años. Cada módulo de DinoAprende está mapeado a estas competencias.
+      </div>
+      <div class="comp-map-intro">
+        <h3>🗺️ Mapa de competencias — DinoAprende</h3>
+        <p>Los indicadores 💡 en cada módulo (visibles en Modo Tutor) muestran qué competencias trabaja cada actividad. A continuación, el mapa completo para planificar sesiones.</p>
+      </div>
+      <div class="comp-grid" id="comp-grid"></div>
+
+      <!-- MONTESSORI SECTION -->
+      <div style="margin-top:20px">
+        <div class="montessori-section-intro">
+          <h3>🌿 Conexión Montessori y entornos digitales</h3>
+          <p>Nota importante: La Dra. Montessori enfatizaba el aprendizaje sensoriomotor con materiales físicos. La adaptación digital es un <strong>complemento, nunca sustituto</strong>. Los materiales concretos deben mantenerse como experiencia principal para niños 0-6.</p>
+        </div>
+        <div class="montessori-grid" id="montessori-grid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SENSORY BREAK -->
+<div id="sensory-break">
+  <div class="sensory-content"><h2>🌿 Momento de calma</h2><p>Respira despacio y relájate</p></div>
+  <div class="sensory-anim" id="breathing-circle" onclick="startBreathing()">🌸</div>
+  <div id="breathing-guide" style="color:white;font-size:1.1rem;font-weight:700;text-align:center;min-height:30px"></div>
+  <button class="sensory-close" onclick="closeSensoryBreak()"><i class="fas fa-check"></i> Listo, volvemos</button>
+</div>
+
+<canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:999"></canvas>
+
+<script>
+/* ================================================================
+   ESTADO GLOBAL
+================================================================ */
+const AppSettings = { volume:70, theme:'default', fontSize:'medium', animations:true, calmMode:false };
+const AppState = {
+  childName:'', stars:0, ageGroup:'', level:0, completedMods:new Set(),
+  addStar() {
+    this.stars++;
+    const el=document.getElementById('stars-count');
+    if(el){el.textContent=this.stars;el.parentElement.classList.add('heartbeat');setTimeout(()=>el.parentElement.classList.remove('heartbeat'),1500)}
+    this.save();
+  },
+  save(){try{localStorage.setItem('dino_name',this.childName);localStorage.setItem('dino_stars',this.stars);localStorage.setItem('dino_age',this.ageGroup);localStorage.setItem('dino_level',this.level)}catch(e){}},
+  load(){try{this.childName=localStorage.getItem('dino_name')||'';this.stars=parseInt(localStorage.getItem('dino_stars')||'0');this.ageGroup=localStorage.getItem('dino_age')||'';this.level=parseInt(localStorage.getItem('dino_level')||'0')}catch(e){};const el=document.getElementById('stars-count');if(el)el.textContent=this.stars;}
+};
+
+/* ================================================================
+   TUTOR MODE
+================================================================ */
+const TutorMode = {
+  active: false,
+  activate() {
+    this.active=true;
+    document.body.classList.add('tutor-mode');
+    document.getElementById('btn-tutor').classList.add('active');
+    document.getElementById('tutor-banner').classList.add('visible');
+    document.getElementById('tutor-modal').classList.add('hidden');
+  },
+  deactivate() {
+    this.active=false;
+    document.body.classList.remove('tutor-mode');
+    document.getElementById('btn-tutor').classList.remove('active');
+    document.getElementById('tutor-banner').classList.remove('visible');
+  }
+};
+function handleTutorClick() { if(TutorMode.active){TutorMode.deactivate()}else{document.getElementById('tutor-modal').classList.remove('hidden')} }
+function activateTutor() { TutorMode.activate(); DinoSpeech.updateAssistant('Modo Tutor activado 🎓 Los indicadores 💡 están visibles en cada módulo.',5000); }
+function deactivateTutor() { TutorMode.deactivate(); }
+
+/* ================================================================
+   COMPETENCY DATA (LOMLOE + MONTESSORI)
+================================================================ */
+const CompetencyData = {
+  colores:{
+    emoji:'🎨',title:'Colores',
+    competencies:[
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Vocabulario de color, comprensión de instrucciones verbales'},
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Clasificar y discriminar por atributos visuales'},
+      {code:'CCEC',label:'Conciencia Cultural',class:'ccec',desc:'Percepción artística, sensibilidad estética al color'}
+    ],
+    ages:['2-4','5-7'],
+    skills:['Discriminación perceptiva visual','Vocabulario cromático (8 colores)','Correspondencia nombre-color','Seguir instrucción auditiva simple'],
+    montessori:{material:'Tablas de Color Montessori (Color Tablets)', desc:'En Montessori, las tablas de color trabajan la discriminación visual fina mediante manipulación física de fichas. La versión digital reproduce el emparejamiento visual pero pierde la textura y peso de los materiales originales.', digital:'El toque táctil en pantalla activa vías neurológicas similares al manejo de fichas. Complementar con "pintura de dedos" física para la experiencia sensorial completa.'},
+    tip:'Antes de la sesión, di al niño: "Hoy vamos a encontrar colores". Después, busca esos colores en el entorno real. La transferencia es clave.'
+  },
+  emociones:{
+    emoji:'😊',title:'Emociones',
+    competencies:[
+      {code:'CPSAA',label:'Personal, Social y Aprender a Aprender',class:'cpsaa',desc:'Identificación emocional propia y ajena, regulación afectiva'},
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Vocabulario emocional, narrativa personal'},
+      {code:'CC',label:'Ciudadana',class:'cc',desc:'Empatía, convivencia, respeto a los estados emocionales del otro'}
+    ],
+    ages:['2-4','5-7','8-10'],
+    skills:['Identificar 8 emociones básicas','Relacionar emoción con situación','Estrategias de regulación por emoción','Vocabulario afectivo expansivo'],
+    montessori:{material:'Lecciones de Gracia y Cortesía (Grace & Courtesy)', desc:'En Montessori, las lecciones de gracia y cortesía se practican en situaciones reales con modelado del adulto. Las historias sociales digitales recrean escenarios típicos con apoyos visuales adicionales, muy útiles para TEA.', digital:'Las tarjetas de emoción con fotografías de expresiones reales (no dibujos) son más efectivas para niños TEA que los emojis estilizados. Considera imprimir fichas de emoción tras la sesión.'},
+    tip:'El módulo de emociones es ideal para después de momentos difíciles. "¿Te acuerdas cuando te sentiste como el emoji azul? Vamos a verlo en la app."'
+  },
+  numeros:{
+    emoji:'🔢',title:'Números',
+    competencies:[
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Correspondencia número-cantidad, cardinalidad, secuencia numérica'},
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Nombres de los números, vocabulario ordinal'},
+      {code:'CD',label:'Digital',class:'cd',desc:'Interacción táctil con elementos interactivos, toque y respuesta'}
+    ],
+    ages:['2-4','5-7'],
+    skills:['Conteo 1-10 con correspondencia objeto','Reconocimiento de numerales','Cardinalidad (el último número contado = total)','Estimación en conjuntos pequeños'],
+    montessori:{material:'Barras de Números (Number Rods) + Cajas de Husos (Spindle Boxes)', desc:'Las barras de números Montessori trabajan la longitud y el peso para interiorizar el valor. La versión digital usa emojis repetidos como sustituto visual, perdiendo la dimensión física. Las Cajas de Husos introducen el cero como concepto.', digital:'Los emojis repetidos cumplen una función equivalente a las perlas Montessori en pantalla. Complementar con objetos reales: "Pon 3 bloques, como los 3 dinosaurios de la app".'},
+    tip:'La pregunta clave del módulo es la de conteo: "¿Cuántos hay?". Repítela en la vida real constantemente: escalones, frutas, calcetines.'
+  },
+  rutinas:{
+    emoji:'⏰',title:'Rutinas',
+    competencies:[
+      {code:'CPSAA',label:'Personal, Social y Aprender a Aprender',class:'cpsaa',desc:'Autonomía, hábitos, organización temporal, autorregulación'},
+      {code:'CC',label:'Ciudadana',class:'cc',desc:'Normas de convivencia, responsabilidades personales'},
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Secuenciación, noción temporal (antes/después/durante)'}
+    ],
+    ages:['2-4','5-7','8-10'],
+    skills:['Secuenciar hasta 6 pasos de rutina','Noción temporal antes/después','Autonomía en rutinas de higiene','Predicción de lo que viene'],
+    montessori:{material:'Vida Práctica (Practical Life) — Tarjetas de secuencia', desc:'El área de Vida Práctica Montessori desarrolla la independencia mediante actividades del mundo real: verter, doblar, abotonarse. Las tarjetas de secuencia con pictogramas son un puente entre la actividad física y el registro cognitivo.', digital:'Las rutinas visuales digitales preparan al niño para la actividad real. Úsalas ANTES de cada rutina, no durante. El toque de cada paso funciona como afirmación mental de la acción por hacer.'},
+    tip:'Alinea el módulo con la rutina real del día: usa "Rutina de mañana" justo al despertar, antes de realizarla. La anticipación reduce la resistencia hasta un 60% en niños TEA.'
+  },
+  sonidos:{
+    emoji:'🎵',title:'Sonidos',
+    competencies:[
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Discriminación auditiva, fonología, conciencia sonora'},
+      {code:'CP',label:'Plurilingüe',class:'cp',desc:'Atención a variantes sonoras, discriminación de patrones acústicos'},
+      {code:'CCEC',label:'Conciencia Cultural',class:'ccec',desc:'Apreciación musical, identificación de sonidos del entorno'}
+    ],
+    ages:['2-4','5-7'],
+    skills:['Discriminación auditiva figura-fondo','Identificar fuente sonora','Memoria auditiva a corto plazo','Atención sostenida auditiva'],
+    montessori:{material:'Cajas de Sonido (Sound Cylinders)', desc:'Las Cajas de Sonido Montessori trabajan la discriminación auditiva mediante el agitado físico de cilindros con materiales distintos. La versión digital reproduce tonos sintéticos que no replican completamente la riqueza de sonidos reales.', digital:'Para niños con hipersensibilidad auditiva (frecuente en TEA), la app permite controlar el volumen con precisión. Los sonidos sintéticos son menos invasivos que los reales. Complementar con escucha de sonidos reales en volumen bajo.'},
+    tip:'Los tonos sintéticos de la app son una abstracción. Después de la sesión, sal al entorno y pregunta: "¿Escuchas algo como el perro de la app?" La generalización es el objetivo real.'
+  },
+  animales:{
+    emoji:'🐶',title:'Animales',
+    competencies:[
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Clasificación zoológica, características del ser vivo, hábitat'},
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Vocabulario zoológico, descripción de características'},
+      {code:'CCEC',label:'Conciencia Cultural',class:'ccec',desc:'Respeto por la naturaleza, biodiversidad'}
+    ],
+    ages:['2-4','5-7','8-10'],
+    skills:['Identificar 8 animales con nombre','Asociar animal-sonido-hábitat','Categorizar por entorno (doméstico/salvaje)','Comprensión de texto descriptivo simple'],
+    montessori:{material:'Tarjetas de Nomenclatura Zoológica (Nomenclature Cards 3-part)', desc:'Las tarjetas de 3 partes Montessori (imagen-etiqueta-control) desarrollan vocabulario preciso. La versión digital integra las 3 partes con audio, accesible para niños con dificultades de lectura.', digital:'La secuencia imagen→nombre→sonido→hábitat de la app replica la estructura de las 3 partes. Complementar con libros de naturaleza físicos para la experiencia táctil de las páginas.'},
+    tip:'Los animales son un interés especial frecuente en TEA. Si el niño tiene un animal favorito, úsalo como "entrada" emocional a la sesión antes de explorar los demás.'
+  },
+  formas:{
+    emoji:'🔵',title:'Formas geométricas',
+    competencies:[
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Geometría básica, reconocimiento de formas, propiedades visuales'},
+      {code:'CE',label:'Emprendedora',class:'ce',desc:'Percepción espacial, bases del pensamiento geométrico y constructor'},
+      {code:'CCEC',label:'Conciencia Cultural',class:'ccec',desc:'Reconocimiento de formas en arte, arquitectura y diseño'}
+    ],
+    ages:['2-4','5-7'],
+    skills:['Identificar 6 formas geométricas','Describir propiedades (lados, vértices)','Reconocer formas en objetos reales','Memoria visual de formas'],
+    montessori:{material:'Gabinete Geométrico (Geometric Cabinet)', desc:'El Gabinete Geométrico Montessori trabaja el trazo del perímetro de la forma con dos dedos antes de nominarla, interiorizando la forma kinestésicamente. La pantalla táctil permite trazar pero pierde la resistencia física del encaje en madera.', digital:'Pide al niño que trace el contorno de la forma en pantalla con el dedo. Esta acción activa las mismas vías que el trazo en el gabinete físico. Complementar con "buscar la forma en la habitación".'},
+    tip:'Después de cada forma, di: "Busca algo con esta forma en la habitación." La transferencia al entorno real consolida el aprendizaje mucho más que la repetición digital.'
+  },
+  abecedario:{
+    emoji:'🔤',title:'Abecedario',
+    competencies:[
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Conciencia fonológica, principio alfabético, pre-lectura, pre-escritura'},
+      {code:'CD',label:'Digital',class:'cd',desc:'Interacción con texto digital, reconocimiento de caracteres'},
+      {code:'STEM',label:'Matemática y Científica',class:'stem',desc:'Patrones y secuencias del sistema alfabético'}
+    ],
+    ages:['3-4','5-7'],
+    skills:['Reconocimiento visual de 26 grafemas','Asociación grafema-fonema','Asociación letra-ejemplo léxico','Pre-lectura global'],
+    montessori:{material:'Letras de Lija (Sandpaper Letters) + Alfabeto Móvil (Movable Alphabet)', desc:'Las Letras de Lija Montessori integran la visión, el tacto y la voz simultáneamente (trazar mientras se pronuncia). Esto activa 3 vías neurológicas a la vez. La versión digital solo activa visión+audición, perdiendo el componente kinestésico crítico.', digital:'IMPORTANTE: Pedir al niño que trace la letra en el aire o en la palma de la mano mientras la ve en pantalla. Esta adición recupera parcialmente la dimensión kinestésica ausente en la pantalla. Complementar siempre con letras físicas (plastilina, harina, arena).'},
+    tip:'Las letras de lija son irreemplazables para el período sensible de la escritura (3-5 años). La app introduce el nombre y el ejemplo léxico; las letras de lija graban la forma. Son complementarios.'
+  },
+  pictogramas:{
+    emoji:'🗣️',title:'Pictogramas AAC',
+    competencies:[
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Comunicación funcional, intención comunicativa, construcción de frases'},
+      {code:'CD',label:'Digital',class:'cd',desc:'Uso de dispositivos como herramienta comunicativa'},
+      {code:'CPSAA',label:'Personal, Social y Aprender a Aprender',class:'cpsaa',desc:'Autonomía comunicativa, iniciativa de interacción'}
+    ],
+    ages:['2-4','5-7','8-10'],
+    skills:['Comunicar necesidades básicas con pictograma','Construir frases de 2-3 elementos','Iniciativa comunicativa funcional','Comprensión de pictogramas estándar (ARASAAC)'],
+    montessori:{material:'Trabajo de 3 Partes + tarjetas PECS (no Montessori estricto)', desc:'No existe un material Montessori directo equivalente al AAC. El sistema más cercano es el trabajo de nomenclatura de 3 partes. El PECS (Picture Exchange Communication System) es el estándar clínico. La app introduce el concepto lúdicamente.', digital:'La app usa pictogramas ARASAAC-style, que son los estándar en España. Si el niño usa PECS u otro sistema AAC en terapia, pide al logopeda cómo integrar ambos. NUNCA reemplaces el sistema clínico por la app.'},
+    tip:'El módulo de pictogramas es de apoyo al trabajo del logopeda. Usarlo como PRÁCTICA de lo que ya trabajan en terapia, no como introducción independiente.'
+  },
+  historias:{
+    emoji:'📖',title:'Historias sociales',
+    competencies:[
+      {code:'CPSAA',label:'Personal, Social y Aprender a Aprender',class:'cpsaa',desc:'Comprensión social, teoría de la mente básica, perspectiva ajena'},
+      {code:'CC',label:'Ciudadana',class:'cc',desc:'Normas de convivencia, comportamiento prosocial, empatía'},
+      {code:'CCL',label:'Comunicación Lingüística',class:'ccl',desc:'Comprensión narrativa, vocabulario social, secuencia causal'}
+    ],
+    ages:['4-7','8-10'],
+    skills:['Comprender situaciones sociales típicas','Predecir comportamientos apropiados','Identificar perspectiva de otras personas','Generalizar normas a contextos nuevos'],
+    montessori:{material:'Lecciones de Gracia y Cortesía (practicadas, no narradas)', desc:'En Montessori, las habilidades sociales se aprenden mediante modelado en vivo y role-play inmediato en el entorno de la clase. Las Historias Sociales (método Carol Gray) adaptan este principio añadiendo apoyo visual y narrativo, esencial para TEA.', digital:'Las historias sociales digitales son especialmente eficaces para TEA porque permiten repetición ilimitada, ritmo autodirigido y ausencia de presión social. Usar antes de situaciones nuevas (visita médica, excursión) como preparación.'},
+    tip:'Las historias sociales funcionan mejor ANTES del evento, no durante. Si mañana hay visita al médico, trabaja hoy "¿Qué pasa en el médico?" con esta actividad.'
+  },
+  autorregulacion:{
+    emoji:'🧘',title:'Autorregulación',
+    competencies:[
+      {code:'CPSAA',label:'Personal, Social y Aprender a Aprender',class:'cpsaa',desc:'Autorregulación emocional, conciencia corporal, gestión del estrés'},
+      {code:'CC',label:'Ciudadana',class:'cc',desc:'Control de impulsos, comportamiento prosocial en situaciones difíciles'},
+      {code:'CE',label:'Emprendedora',class:'ce',desc:'Resolución de problemas emocionales, iniciativa regulatoria'}
+    ],
+    ages:['3-4','5-7','8-10','10+'],
+    skills:['Reconocer niveles de activación corporal (1-5)','Aplicar estrategia de respiración diafragmática','Identificar estrategias sensoriales personales','Pedir ayuda cuando supera el nivel 3'],
+    montessori:{material:'El Juego del Silencio (The Silence Game)', desc:'El Juego del Silencio Montessori entrena el control interno voluntario: sentarse en quietud y silencio completo durante un tiempo creciente. Desarrolla la inhibición cognitiva y la consciencia corporal. Es el antecedente Montessori más directo de la autorregulación.', digital:'La respiración de tortuga de la app replica la técnica de control parasimpático activado por respiración diafragmática. Complementar con versión física: soplar una vela real, soplar burbujas de jabón, soplar una pluma.'},
+    tip:'El "termómetro emocional" (niveles 1-5) debe usarse ANTES de la crisis, no durante. Enséñalo en momentos de calma para que esté disponible en momentos difíciles.'
+  }
+};
+
+/* MONTESSORI AREAS DATA */
+const MontessoriAreas = [
+  {icon:'🏠',title:'Vida Práctica — Secuencias y rutinas',desc:'Tarjetas de secuencia visual para rutinas diarias (lavarse, vestirse, comer). Reproducen el principio Montessori de actividades de la vida real con apoyo pictográfico.',digital:'Módulo Rutinas de DinoAprende',note:'Complementar con la actividad física real inmediatamente después de la secuencia digital.'},
+  {icon:'👁️',title:'Sensorial — Discriminación visual de color y forma',desc:'Las tabletas de color y el gabinete geométrico Montessori en formato digital: matching de colores y formas por toque.',digital:'Módulos Colores y Formas',note:'La pantalla elimina la dimensión kinestésica. Complementar con objetos físicos de colores/formas reales.'},
+  {icon:'👂',title:'Sensorial — Discriminación auditiva',desc:'Las cajas de sonido Montessori trabajan el emparejamiento auditivo. La app reproduce discriminación sonora con retroalimentación visual inmediata.',digital:'Módulo Sonidos',note:'Los tonos sintéticos son menos ricos que los naturales. Sesiones en exterior con escucha activa de sonidos reales son el complemento ideal.'},
+  {icon:'🔤',title:'Lenguaje — Fonética y pre-lectura',desc:'Basado en letras de lija y alfabeto móvil: el niño ve la letra, escucha su sonido y ejemplo léxico. Falta el componente táctil de trazar la letra rugosa.',digital:'Módulo Abecedario',note:'CRÍTICO: Siempre complementar con letras físicas rugosas (papel de lija, plastilina) para activar la vía kinestésica irreemplazable a esta edad.'},
+  {icon:'🔢',title:'Matemáticas — Cantidad y número',desc:'Basado en barras de números y cajas de husos: visualización de cantidad mediante emojis repetidos, correspondencia número-símbolo, conteo.',digital:'Módulo Números',note:'Complementar con objetos físicos contables: bloques, fichas, piedras. El peso y volumen de la cantidad física son información que la pantalla no puede dar.'},
+  {icon:'📖',title:'Historias sociales — Gracia y Cortesía digital',desc:'Adaptación del área de Grace & Courtesy Montessori mediante narrativa visual guiada. Muy efectivo para TEA por la repetibilidad y ausencia de presión social en tiempo real.',digital:'Módulo Historias Sociales',note:'El role-play físico posterior es indispensable. La app prepara el guión; la vida real es el escenario donde se ejecuta.'},
+  {icon:'🧘',title:'Silencio y autorregulación',desc:'Derivado del Juego del Silencio Montessori: técnicas de respiración diafragmática y escala de activación corporal para desarrollar control interno.',digital:'Módulo Autorregulación + Pausa Sensorial',note:'Practicar el ejercicio de respiración primero con el modelo físico (soplar vela, burbujas) antes de usar la versión digital para que el niño entienda la sensación.'},
+];
+
+/* LOMLOE COMPETENCY DISPLAY DATA */
+const LomloeDisplay = [
+  {code:'CCL',icon:'🗣️',label:'Comunicación Lingüística',color:'#FF6B6B',desc:'Vocabulario, comprensión oral, expresión, pragmática. Trabajada en todos los módulos verbales.',modules:['colores','emociones','numeros','sonidos','animales','abecedario','pictogramas','historias']},
+  {code:'CP',icon:'🌍',label:'Plurilingüe',color:'#74B9FF',desc:'Familiarización con distintos sonidos e idiomas. Trabajada a través de la discriminación sonora.',modules:['sonidos']},
+  {code:'STEM',icon:'🔢',label:'Matemática y Científica',color:'#55EFC4',desc:'Clasificar, contar, comparar, experimentar. Exploración lógica del mundo.',modules:['colores','numeros','rutinas','animales','formas','abecedario']},
+  {code:'CD',icon:'💻',label:'Digital',color:'#A29BFE',desc:'Uso básico de dispositivos, interacción táctil, navegación de menús.',modules:['abecedario','pictogramas','formas']},
+  {code:'CPSAA',icon:'🧠',label:'Personal, Social y Aprender a Aprender',color:'#FDCB6E',desc:'Autonomía, emociones, hábitos, aprender a aprender. Área prioritaria en TEA.',modules:['emociones','rutinas','pictogramas','historias','autorregulacion']},
+  {code:'CC',icon:'🏙️',label:'Ciudadana',color:'#FD79A8',desc:'Respeto, convivencia, normas básicas, empatía.',modules:['emociones','rutinas','historias','autorregulacion']},
+  {code:'CE',icon:'💡',label:'Emprendedora',color:'#FD9644',desc:'Creatividad, iniciativa, resolución de problemas sencillos.',modules:['formas','autorregulacion']},
+  {code:'CCEC',icon:'🎨',label:'Conciencia y Expresión Cultural',color:'#B2BEC3',desc:'Arte, música, estética, cuentos, danza y expresión.',modules:['colores','sonidos','animales','formas']},
+];
+
+/* ================================================================
+   FICHA PEDAGÓGICA
+================================================================ */
+function showFicha(moduleName) {
+  if(!TutorMode.active) return;
+  const d = CompetencyData[moduleName];
+  if(!d) return;
+  const ageMatch = (age) => d.ages.some(a => a===age || a.includes(age.split('-')[0]));
+  const currentAge = AppState.ageGroup;
+  document.getElementById('ficha-content').innerHTML = `
+    <div class="ficha-header">
+      <span class="module-emoji-big">${d.emoji}</span>
+      <h2>Módulo: ${d.title}</h2>
+      <div class="tutor-only-badge"><i class="fas fa-graduation-cap"></i> Solo para tutores y educadores</div>
+    </div>
+
+    <div class="ficha-section">
+      <h3><i class="fas fa-flag"></i> Competencias LOMLOE</h3>
+      <div class="competency-tags">
+        ${d.competencies.map((c,i)=>`
+          <div class="comp-tag ${c.class}" style="animation-delay:${i*.1}s">
+            <strong>${c.code}</strong> — ${c.label}
+          </div>`).join('')}
+      </div>
+      <p style="margin-top:10px;font-size:.82rem;color:rgba(255,255,255,.7)">
+        ${d.competencies.map(c=>c.desc).join(' · ')}
+      </p>
+    </div>
+
+    <div class="ficha-section">
+      <h3><i class="fas fa-child"></i> Rango de edad recomendado</h3>
+      <div class="age-range-bar">
+        ${['2-4','5-7','8-10','10+'].map(a=>`
+          <div class="age-range-pill ${d.ages.includes(a)||d.ages.some(da=>da.includes(a.split('-')[0]))?'match':''}">
+            ${a} años ${d.ages.includes(a)||d.ages.some(da=>da.includes(a.split('-')[0]))?'✓':''}
+          </div>`).join('')}
+      </div>
+      ${currentAge && (d.ages.includes(currentAge) || d.ages.some(da=>da.includes(currentAge.split('-')[0])))
+        ? '<p style="margin-top:8px;font-size:.78rem;color:var(--tutor-accent)">✓ Apropiado para el perfil de edad configurado</p>'
+        : currentAge ? '<p style="margin-top:8px;font-size:.78rem;color:rgba(255,150,0,.8)">⚠️ Fuera del rango habitual para la edad configurada — evalúa el nivel de desarrollo individual</p>' : ''}
+    </div>
+
+    <div class="ficha-section">
+      <h3><i class="fas fa-list-check"></i> Habilidades que se trabajan</h3>
+      <ul class="skills-list">
+        ${d.skills.map(s=>`<li>${s}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="ficha-section">
+      <h3><i class="fas fa-leaf"></i> Conexión Montessori</h3>
+      <div class="montessori-box">
+        <div class="material-name">📦 ${d.montessori.material}</div>
+        <p>${d.montessori.desc}</p>
+        <p style="margin-top:8px"><strong>Adaptación digital:</strong> ${d.montessori.digital}</p>
+      </div>
+      <div class="montessori-disclaimer">
+        ⚠️ Las apps son complemento a los materiales físicos, no sustitutos. La manipulación concreta es neurológicamente superior para niños 0-6 en áreas sensoriomotoras.
+      </div>
+    </div>
+
+    <div class="ficha-section">
+      <h3><i class="fas fa-lightbulb"></i> Consejo para la sesión</h3>
+      <div class="tip-highlight">${d.tip}</div>
+    </div>
+  `;
+  document.getElementById('ficha-modal').classList.remove('hidden');
+}
+
+/* ================================================================
+   COMPETENCIAS TAB RENDERING
+================================================================ */
+function renderCompetenciasTab() {
+  const grid = document.getElementById('comp-grid');
+  const mg = document.getElementById('montessori-grid');
+  if(!grid||!mg) return;
+  const colors = {'CCL':'#FF6B6B','CP':'#74B9FF','STEM':'#55EFC4','CD':'#A29BFE','CPSAA':'#FDCB6E','CC':'#FD79A8','CE':'#FD9644','CCEC':'#B2BEC3'};
+  grid.innerHTML = LomloeDisplay.map(c=>`
+    <div class="comp-card" style="--cc:${c.color}">
+      <div class="comp-card-header">
+        <div class="comp-card-icon">${c.icon}</div>
+        <div>
+          <div class="comp-card-code" style="background:${c.color}">${c.code}</div>
+          <h4>${c.label}</h4>
+        </div>
+      </div>
+      <div class="comp-card-desc">${c.desc}</div>
+      <div><strong style="font-size:.72rem;font-weight:800;color:var(--soft)">Módulos DinoAprende:</strong></div>
+      <div class="comp-apps-row">${c.modules.map(m=>`<span class="comp-app-tag">${CompetencyData[m]?.emoji||'📚'} ${CompetencyData[m]?.title||m}</span>`).join('')}</div>
+    </div>`).join('');
+  mg.innerHTML = MontessoriAreas.map(m=>`
+    <div class="montessori-card">
+      <h4>${m.icon} ${m.title}</h4>
+      <p>${m.desc}</p>
+      <div class="digital-adapt">→ En DinoAprende: <strong>${m.digital}</strong></div>
+      ${m.note?`<div style="background:#FFF8E1;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.78rem;font-weight:600;color:#664400;border-left:3px solid #FFD700;">💡 ${m.note}</div>`:''}
+    </div>`).join('');
+}
+
+/* ================================================================
+   DINO SPEECH
+================================================================ */
+const DinoSpeech = {
+  motivational:["¡Lo estás haciendo genial! 🌟","¡Eres muy inteligente! 🧠✨","¡Sigue así, campeón! 🏆","¡Me encanta aprender contigo! 💚","¡Qué bien lo haces! 🎉","¡Eres increíble! 🦄","¡Casi lo tienes! 💪","¡Dino está muy orgulloso de ti! 🦕💚","¡Cada día aprendes más! 📚"],
+  welcomePhrases(name){return[`¡Hola ${name}! ¡Qué bueno verte! 🦕`,`¡${name}, hoy vamos a aprender cosas geniales! 🌈`,`¡${name}, tú puedes con todo! 🦕💚`]},
+  moduleIntros:{colores:'¡Vamos a descubrir los colores del arcoíris! 🌈',emociones:'¡Las emociones son muy importantes! ¿Cómo te sientes hoy? 😊',numeros:'¡Los números son divertidos! ¡Contemos juntos! 🔢',rutinas:'¡Aprender rutinas nos ayuda a sentirnos bien! ⏰',sonidos:'¡Escucha con atención! ¿Qué sonido es ese? 👂🎵',animales:'¡Me encantan los animales! ¡Vamos a conocerlos! 🐾',formas:'¡Las formas están en todas partes! ¿Las ves? 🔵🔶',abecedario:'¡A, B, C... ¡Las letras son mágicas! 🔤✨',pictogramas:'¡Las imágenes nos ayudan a hablar! 🗣️🖼️',historias:'¡Aprendamos cómo actuar en diferentes situaciones! 📖💡',autorregulacion:'¡Hay herramientas para sentirnos mejor! 🧘✨'},
+  success:["¡CORRECTO! ¡Sabía que podías! 🎉⭐","¡MUY BIEN! ¡Eres un genio! 🧠🌟","¡EXCELENTE! ¡Dino baila de alegría! 🦕💃","¡PERFECTO! ¡Ganaste una estrella! ⭐🏆","¡INCREÍBLE! ¡Lo lograste! 🎊"],
+  tryAgain:["¡Casi! ¡Inténtalo de nuevo! 💪","¡Tú puedes! ¡Volvamos a intentar! 🌟","¡No pasa nada! ¡Lo intentamos otra vez! 😊","¡Dino también se equivoca a veces! 🦕","¡Sigue adelante! 🎯"],
+  _timeout:null,
+  getRandom(arr){return arr[Math.floor(Math.random()*arr.length)]},
+  updateAssistant(text,duration=5000){
+    const b=document.getElementById('assistant-bubble');const t=document.getElementById('assistant-text');
+    if(!b||!t)return;b.style.animation='none';void b.offsetHeight;b.style.animation='bubblePop .4s cubic-bezier(.34,1.56,.64,1)';
+    this.typeText(t,text,28);
+    if(duration>0){clearTimeout(this._timeout);this._timeout=setTimeout(()=>this.updateAssistant(this.getRandom(this.motivational),0),duration)}
+  },
+  typeText(el,text,speed){let i=0;el.textContent='';const iv=setInterval(()=>{if(i<text.length){el.textContent+=text[i++]}else{clearInterval(iv)}},speed)},
+  speak(text){if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.85;u.pitch=1.3;u.volume=AppSettings.volume/100;const d=document.querySelector('.dino-mini');if(d){d.style.animation='celebrate .4s ease-in-out';u.onend=()=>d.style.animation='bounceSlow 2.5s ease-in-out infinite'}window.speechSynthesis.speak(u)}},
+  celebrate(){const m=this.getRandom(this.success);this.updateAssistant(m,4000);this.speak(m);launchConfetti();const d=document.querySelector('.dino-mini');if(d){d.classList.add('celebrate');setTimeout(()=>d.classList.remove('celebrate'),700)}},
+  animateDino(){const d=document.querySelector('.dino-mini');if(!d)return;d.style.transform='scale(1.2) rotate(5deg)';setTimeout(()=>d.style.transform='',300)}
+};
+function dinoSpeak(){DinoSpeech.animateDino();const t=DinoSpeech.getRandom(DinoSpeech.motivational);DinoSpeech.updateAssistant(t,4000);DinoSpeech.speak(t)}
+
+/* SOUNDS */
+function playClickSound(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(600,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(800,ctx.currentTime+.1);g.gain.setValueAtTime(.25*(AppSettings.volume/100),ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);o.start(ctx.currentTime);o.stop(ctx.currentTime+.2)}catch(e){}}
+function playSuccessSound(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.3*(AppSettings.volume/100),ctx.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.15+.3);o.start(ctx.currentTime+i*.15);o.stop(ctx.currentTime+i*.15+.3)})}catch(e){}}
+function playErrorSound(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(300,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(150,ctx.currentTime+.3);o.type='sawtooth';g.gain.setValueAtTime(.2*(AppSettings.volume/100),ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.start(ctx.currentTime);o.stop(ctx.currentTime+.3)}catch(e){}}
+
+/* CONFETTI */
+function launchConfetti(){const cv=document.getElementById('confetti-canvas'),ctx=cv.getContext('2d');cv.width=window.innerWidth;cv.height=window.innerHeight;const colors=['#FFB3BA','#BAFFC9','#BAE1FF','#FFFFBA','#E8BAFF','#FFD9BA','#7BC67E','#FFD700'];const pieces=Array.from({length:100},()=>({x:Math.random()*cv.width,y:-20,r:Math.random()*8+4,dx:(Math.random()-.5)*4,dy:Math.random()*4+2,color:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,rotSpeed:(Math.random()-.5)*6,shape:Math.random()>.5?'circle':'rect'}));let fr=0;const maxF=140;(function draw(){ctx.clearRect(0,0,cv.width,cv.height);pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,1-fr/maxF);if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill()}else ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore();p.x+=p.dx;p.y+=p.dy;p.rot+=p.rotSpeed});fr++;if(fr<maxF)requestAnimationFrame(draw);else ctx.clearRect(0,0,cv.width,cv.height)})()}
+
+/* NAVIGATION */
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goToProfile(){const input=document.getElementById('child-name');AppState.childName=input.value.trim()||'Amigo';AppState.save();showScreen('profile-screen');playClickSound()}
+
+let selectedAge='',selectedLevel=0;
+function selectAge(btn,age){document.querySelectorAll('.age-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedAge=age}
+function selectLevel(btn,level){document.querySelectorAll('.level-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedLevel=level}
+
+function startApp(){
+  AppState.ageGroup=selectedAge||'5-7';AppState.level=selectedLevel||1;AppState.save();
+  showScreen('main-screen');
+  const dn=document.getElementById('display-name');if(dn)dn.textContent=AppState.childName;
+  const chip=document.getElementById('profile-chip');
+  if(chip){const lc=['','#BAFFC9','#BAE1FF','#FFB3BA'],ll=['','Nivel 1','Nivel 2','Nivel 3'];chip.innerHTML=`🧩 ${AppState.ageGroup} años &nbsp;|&nbsp; <span style="background:${lc[AppState.level]};padding:2px 8px;border-radius:50px">${ll[AppState.level]}</span>`}
+  const sc=document.getElementById('stars-count');if(sc)sc.textContent=AppState.stars;
+  setTimeout(()=>{const g=DinoSpeech.getRandom(DinoSpeech.welcomePhrases(AppState.childName));DinoSpeech.updateAssistant(g,6000);DinoSpeech.speak(g)},500);
+  playClickSound();
+  renderCompetenciasTab();
+}
+
+/* MÓDULOS */
+function openModule(name){const modal=document.getElementById('module-modal');const content=document.getElementById('module-content');const mod=Modules[name];if(!mod)return;DinoSpeech.updateAssistant(DinoSpeech.moduleIntros[name]||'¡Vamos a aprender! 🌟',6000);DinoSpeech.speak(DinoSpeech.moduleIntros[name]||'¡Vamos a aprender!');content.innerHTML=mod.render();modal.classList.remove('hidden');playClickSound();AppState.completedMods.add(name)}
+function closeModule(){document.getElementById('module-modal').classList.add('hidden');DinoSpeech.updateAssistant('¡Muy bien! ¿Qué módulo quieres explorar ahora? 🌟',5000)}
+
+/* ALL MODULES - same as v1 (complete) */
+const Modules = {
+  colores:{title:'🎨 Colores',intro:'¡Toca el color que te digo!',items:[{name:'Rojo',emoji:'🔴',hex:'#FF6B6B',example:'🍎'},{name:'Azul',emoji:'🔵',hex:'#74B9FF',example:'🫐'},{name:'Verde',emoji:'🟢',hex:'#55EFC4',example:'🍀'},{name:'Amarillo',emoji:'🟡',hex:'#FDCB6E',example:'🌻'},{name:'Naranja',emoji:'🟠',hex:'#FD9644',example:'🍊'},{name:'Morado',emoji:'🟣',hex:'#A29BFE',example:'🍇'},{name:'Rosa',emoji:'🩷',hex:'#FD79A8',example:'🌸'},{name:'Blanco',emoji:'⬜',hex:'#FFEAA7',example:'☁️'}],_target:null,render(){this._target=this.items[Math.floor(Math.random()*this.items.length)];const t=this._target;return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="dino-instruction">¿Cuál es el color <strong>${t.name}</strong>? ${t.example}</div><div class="color-grid">${this.items.map(c=>`<button class="color-btn activity-item fade-in-up" style="background:${c.hex}" onclick="Modules.colores.check('${c.name}','${t.name}',this)"><span class="color-emoji">${c.emoji}</span><span class="color-name">${c.name}</span></button>`).join('')}</div><button class="btn-next" onclick="openModule('colores')"><i class="fas fa-redo"></i> Siguiente</button></div>`},check(sel,cor,btn){if(sel===cor){btn.classList.add('correct-answer');playSuccessSound();DinoSpeech.celebrate();AppState.addStar()}else{btn.classList.add('wrong-answer');playErrorSound();DinoSpeech.updateAssistant(DinoSpeech.getRandom(DinoSpeech.tryAgain),3000);setTimeout(()=>btn.classList.remove('wrong-answer'),800)}}},
+  emociones:{title:'😊 Emociones',intro:'¿Cómo se siente? ¡Toca y aprendemos!',items:[{name:'Feliz',emoji:'😄',desc:'Cuando algo nos pone muy contentos',color:'#FDCB6E',tips:['Reír','Jugar','Abrazar']},{name:'Triste',emoji:'😢',desc:'Cuando algo nos pone tristes',color:'#74B9FF',tips:['Llorar está bien','Habla con alguien','Un abrazo ayuda']},{name:'Enojado',emoji:'😠',desc:'Cuando algo nos molesta mucho',color:'#FF6B6B',tips:['Respira hondo','Cuenta hasta 10','Habla con calma']},{name:'Asustado',emoji:'😨',desc:'Cuando algo nos da miedo',color:'#A29BFE',tips:['Busca a mamá o papá','Respira','El miedo se va']},{name:'Sorprendido',emoji:'😮',desc:'Cuando algo nos sorprende',color:'#55EFC4',tips:['¡Oooh!','¡No lo esperaba!','¡Increíble!']},{name:'Calmado',emoji:'😌',desc:'Cuando estamos tranquilos y bien',color:'#B8EAC8',tips:['Respirar despacio','Estar quieto','Escuchar música suave']},{name:'Cansado',emoji:'😴',desc:'Cuando necesitamos descansar',color:'#E8BAFF',tips:['Descansar','Cerrar los ojos','Tomar agua']},{name:'Orgulloso',emoji:'😤',desc:'Cuando hacemos algo muy bien',color:'#FFD9BA',tips:['¡Lo logré!','Me esforcé mucho','¡Soy capaz!']}],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="emotions-grid">${this.items.map((e,i)=>`<div class="emotion-card activity-item delay-${Math.min(i+1,6)}" style="--em-color:${e.color}" onclick="Modules.emociones.showDetail(${i})"><div class="emotion-emoji">${e.emoji}</div><div class="emotion-name">${e.name}</div></div>`).join('')}</div><div id="emotion-detail" class="emotion-detail hidden"></div></div>`},showDetail(i){const e=this.items[i];const d=document.getElementById('emotion-detail');d.classList.remove('hidden');d.innerHTML=`<div class="emotion-detail-card" style="border-color:${e.color};background:${e.color}22"><div class="emotion-big">${e.emoji}</div><h3>${e.name}</h3><p>${e.desc}</p><div class="emotion-tips"><strong>💡 ¿Qué podemos hacer?</strong><ul>${e.tips.map(t=>`<li>✅ ${t}</li>`).join('')}</ul></div><button class="btn-primary-sm" onclick="DinoSpeech.speak('${e.name}. ${e.desc}')"><i class="fas fa-volume-up"></i> Escuchar</button></div>`;d.scrollIntoView({behavior:'smooth'});DinoSpeech.updateAssistant(`¡Eso es ${e.name}! ${e.emoji} ${e.desc}`,5000);DinoSpeech.speak(`${e.name}. ${e.desc}`);AppState.addStar()}},
+  numeros:{title:'🔢 Números',intro:'¡Toca los números y aprendamos a contar!',words:['','UNO','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ'],emojis:['','🦕','🌟','🎈','🍎','🌈','🦋','🌸','⭐','🎵','🏆'],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="number-display"><div class="big-number" id="big-number">1</div><div class="number-word" id="number-word">UNO</div><div class="number-objects" id="number-objects">🦕</div></div><div class="number-grid">${Array.from({length:10},(_,i)=>`<button class="number-btn activity-item" onclick="Modules.numeros.showNumber(${i+1})">${i+1}</button>`).join('')}</div><div class="count-activity"><h3>🎯 ¿Cuántos hay?</h3><div id="count-question"></div><button class="btn-next" onclick="Modules.numeros.newQuestion()">Nueva pregunta 🔄</button></div></div>`},showNumber(n){document.getElementById('big-number').textContent=n;document.getElementById('number-word').textContent=this.words[n];document.getElementById('number-objects').textContent=this.emojis[n].repeat(n);DinoSpeech.updateAssistant(`¡El número ${n}! Se llama ${this.words[n]}! ${this.emojis[n].repeat(Math.min(n,3))}`,4000);DinoSpeech.speak(`El número ${n}. ${this.words[n]}`);AppState.addStar()},newQuestion(){const count=Math.floor(Math.random()*5)+1;const emoji=this.emojis[Math.floor(Math.random()*9)+1];const c=document.getElementById('count-question');if(!c)return;c.innerHTML=`<div class="count-display">${emoji.repeat(count)}</div><div class="count-options">${this.generateOptions(count).map(o=>`<button class="count-opt" onclick="Modules.numeros.checkCount(${o},${count},this)">${o}</button>`).join('')}</div>`;DinoSpeech.updateAssistant(`¿Cuántos ${emoji} hay? 🔢`,0)},generateOptions(correct){const opts=new Set([correct]);while(opts.size<4)opts.add(Math.min(10,Math.max(1,correct+Math.floor(Math.random()*5)-2)));return[...opts].sort(()=>Math.random()-.5)},checkCount(sel,cor,btn){if(sel===cor){btn.classList.add('correct-answer');playSuccessSound();DinoSpeech.celebrate();AppState.addStar()}else{btn.classList.add('wrong-answer');playErrorSound();DinoSpeech.updateAssistant(DinoSpeech.getRandom(DinoSpeech.tryAgain),3000);setTimeout(()=>btn.classList.remove('wrong-answer'),800)}}},
+  rutinas:{title:'⏰ Rutinas',intro:'¡Las rutinas nos ayudan a sentirnos seguros! Toca cada paso.',items:[{time:'🌅 Mañana',icon:'☀️',steps:['Despertar 😴→😊','Ir al baño 🚿','Lavarse los dientes 🦷','Vestirse 👕','Desayunar 🥣','¡Listo para el día! 🌟']},{time:'🏫 Escuela',icon:'📚',steps:['Saludar a los amigos 👋','Guardar la mochila 🎒','Sentarse en el lugar 💺','Escuchar al maestro 👂','Hacer las actividades ✏️','¡Muy bien! 🌟']},{time:'🍽️ Comida',icon:'🥗',steps:['Lavarse las manos 🙌','Sentarse a la mesa 🪑','Dar gracias 🙏','Comer despacito 🍽️','Beber agua 💧','¡Rico! 😋']},{time:'🌙 Noche',icon:'⭐',steps:['Bañarse 🛁','Ponerse la pijama 🌙','Cepillarse los dientes 🦷','Leer un cuento 📖','Apagar la luz 💤','¡Buenas noches! 🌟']}],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="routines-tabs">${this.items.map((r,i)=>`<button class="routine-tab ${i===0?'active':''}" onclick="Modules.rutinas.showRoutine(${i},this)">${r.icon} ${r.time.split(' ').slice(1).join(' ')}</button>`).join('')}</div><div id="routine-content">${this.renderRoutine(0)}</div></div>`},renderRoutine(i){const r=this.items[i];return`<div class="routine-card fade-in"><h3>${r.time}</h3><div class="routine-steps">${r.steps.map((s,j)=>`<div class="routine-step activity-item" onclick="Modules.rutinas.completeStep(this)"><div class="step-number">${j+1}</div><div class="step-text">${s}</div><div class="step-check">✓</div></div>`).join('')}</div></div>`},showRoutine(i,tab){document.querySelectorAll('.routine-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');document.getElementById('routine-content').innerHTML=this.renderRoutine(i);DinoSpeech.updateAssistant(`¡Vamos a ver la rutina de ${this.items[i].time}! ${this.items[i].icon}`,4000)},completeStep(el){el.classList.toggle('completed');if(el.classList.contains('completed')){playClickSound();AppState.addStar();DinoSpeech.updateAssistant(DinoSpeech.getRandom(DinoSpeech.motivational),3000)}}},
+  sonidos:{title:'🎵 Sonidos',intro:'¡Escucha el sonido y adivina de dónde viene!',items:[{name:'Perro',emoji:'🐕',freq:[350,280,350]},{name:'Gato',emoji:'🐈',freq:[600,550,600]},{name:'Lluvia',emoji:'🌧️',freq:[200,180,190]},{name:'Campana',emoji:'🔔',freq:[880,0,0]},{name:'Aplausos',emoji:'👏',freq:[300,400,300]},{name:'Pájaro',emoji:'🐦',freq:[900,750,900]}],_target:null,render(){this._target=this.items[Math.floor(Math.random()*this.items.length)];const t=this._target;return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="sound-play-area"><button class="btn-big-play" onclick="Modules.sonidos.playSound()"><i class="fas fa-play"></i><span>¡Escuchar!</span></button><p class="sound-hint">¿Qué sonido es? 🤔</p></div><div class="sounds-grid">${this.items.map(s=>`<button class="sound-option activity-item" onclick="Modules.sonidos.check('${s.name}',this)"><span class="sound-emoji">${s.emoji}</span><span class="sound-label">${s.name}</span></button>`).join('')}</div><button class="btn-next" onclick="openModule('sonidos')"><i class="fas fa-redo"></i> Otro sonido</button></div>`},playSound(){if(!this._target)return;DinoSpeech.updateAssistant('¡Escucha bien! 👂 ¿Qué sonido es?',0);try{const ctx=new(window.AudioContext||window.webkitAudioContext)();this._target.freq.forEach((f,i)=>{if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.3*(AppSettings.volume/100),ctx.currentTime+i*.3);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.3+.4);o.start(ctx.currentTime+i*.3);o.stop(ctx.currentTime+i*.3+.4)})}catch(e){}},check(sel,btn){const cor=this._target?this._target.name:'';if(sel===cor){btn.classList.add('correct-answer');playSuccessSound();DinoSpeech.celebrate();AppState.addStar()}else{btn.classList.add('wrong-answer');playErrorSound();DinoSpeech.updateAssistant(DinoSpeech.getRandom(DinoSpeech.tryAgain),3000);setTimeout(()=>btn.classList.remove('wrong-answer'),800)}}},
+  animales:{title:'🐾 Animales',intro:'¡Toca un animal para aprender más!',items:[{name:'Perro',emoji:'🐕',sonido:'¡Guau guau!',habitat:'Casa',color:'Marrón'},{name:'Gato',emoji:'🐈',sonido:'¡Miau miau!',habitat:'Casa',color:'Gris'},{name:'León',emoji:'🦁',sonido:'¡Roarr!',habitat:'Sabana',color:'Amarillo'},{name:'Elefante',emoji:'🐘',sonido:'¡Barritar!',habitat:'Selva',color:'Gris'},{name:'Mariposa',emoji:'🦋',sonido:'Silencioso',habitat:'Jardín',color:'Colorida'},{name:'Pez',emoji:'🐟',sonido:'Silencioso',habitat:'Mar',color:'Azul'},{name:'Pájaro',emoji:'🐦',sonido:'¡Pío pío!',habitat:'Árboles',color:'Rojo'},{name:'Conejo',emoji:'🐰',sonido:'Silencioso',habitat:'Campo',color:'Blanco'}],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="animals-grid">${this.items.map((a,i)=>`<div class="animal-card activity-item" onclick="Modules.animales.showAnimal(${i})"><div class="animal-emoji">${a.emoji}</div><div class="animal-name">${a.name}</div></div>`).join('')}</div><div id="animal-detail" class="animal-detail hidden"></div></div>`},showAnimal(i){const a=this.items[i];const d=document.getElementById('animal-detail');d.classList.remove('hidden');d.innerHTML=`<div class="animal-info-card pop-in"><div class="animal-big">${a.emoji}</div><h3>${a.name}</h3><div class="animal-facts"><div class="fact-item">🔊 <strong>Sonido:</strong> ${a.sonido}</div><div class="fact-item">🏠 <strong>Vive en:</strong> ${a.habitat}</div><div class="fact-item">🎨 <strong>Color:</strong> ${a.color}</div></div><button class="btn-primary-sm" onclick="DinoSpeech.speak('${a.name}. ${a.sonido}. Vive en ${a.habitat}')"><i class="fas fa-volume-up"></i> Escuchar</button></div>`;d.scrollIntoView({behavior:'smooth'});DinoSpeech.updateAssistant(`¡El ${a.name}! ${a.emoji} Hace ${a.sonido} y vive en ${a.habitat}!`,5000);DinoSpeech.speak(`${a.name}. ${a.sonido}. Vive en ${a.habitat}`);AppState.addStar()}},
+  formas:{title:'🔵 Formas',intro:'¡Toca una forma para aprender!',items:[{name:'Círculo',svg:'circle',desc:'Redondo como el sol',examples:['☀️','🌕','🍕']},{name:'Cuadrado',svg:'square',desc:'4 lados iguales',examples:['📦','🎁','🖼️']},{name:'Triángulo',svg:'triangle',desc:'3 puntas y 3 lados',examples:['🔺','⛰️','🍕']},{name:'Rectángulo',svg:'rectangle',desc:'Largo con 4 esquinas',examples:['📱','📺','🚪']},{name:'Estrella',svg:'star',desc:'Con puntitas brillantes',examples:['⭐','🌟','✨']},{name:'Corazón',svg:'heart',desc:'Símbolo del amor',examples:['❤️','💚','💙']}],svgShapes:{circle:'<circle cx="60" cy="60" r="55" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>',square:'<rect x="5" y="5" width="110" height="110" rx="8" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>',triangle:'<polygon points="60,5 115,115 5,115" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>',rectangle:'<rect x="5" y="25" width="110" height="70" rx="8" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>',star:'<polygon points="60,5 72,42 110,42 80,65 90,104 60,80 30,104 40,65 10,42 48,42" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>',heart:'<path d="M60,100 C60,100 5,70 5,35 C5,15 20,5 35,5 C47,5 55,12 60,20 C65,12 73,5 85,5 C100,5 115,15 115,35 C115,70 60,100 60,100Z" fill="var(--shape-color)" stroke="var(--shape-dark)" stroke-width="4"/>'},colors:['#FFB3BA','#BAFFC9','#BAE1FF','#FFFFBA','#E8BAFF','#FFD9BA'],darks:['#e8838f','#7ecc8f','#7ab8e8','#e8e87e','#c07ee8','#e8aa7e'],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="shapes-grid">${this.items.map((s,i)=>`<div class="shape-card activity-item" style="--shape-color:${this.colors[i]};--shape-dark:${this.darks[i]}" onclick="Modules.formas.showShape(${i})"><svg viewBox="0 0 120 120" width="80" height="80">${this.svgShapes[s.svg]}</svg><div class="shape-name">${s.name}</div></div>`).join('')}</div><div id="shape-detail" class="shape-detail hidden"></div></div>`},showShape(i){const s=this.items[i];const d=document.getElementById('shape-detail');d.classList.remove('hidden');d.innerHTML=`<div class="shape-info-card pop-in" style="border-color:${this.colors[i]}"><svg viewBox="0 0 120 120" width="100" height="100" style="--shape-color:${this.colors[i]};--shape-dark:${this.darks[i]}">${this.svgShapes[s.svg]}</svg><h3>${s.name}</h3><p>${s.desc}</p><div class="shape-examples"><strong>Ejemplos:</strong><div class="examples-row">${s.examples.map(e=>`<span class="example-emoji">${e}</span>`).join('')}</div></div><button class="btn-primary-sm" onclick="DinoSpeech.speak('${s.name}. ${s.desc}')"><i class="fas fa-volume-up"></i> Escuchar</button></div>`;d.scrollIntoView({behavior:'smooth'});DinoSpeech.updateAssistant(`¡El ${s.name}! ${s.desc} 🌟`,5000);DinoSpeech.speak(`${s.name}. ${s.desc}`);AppState.addStar()}},
+  abecedario:{title:'🔤 Abecedario',intro:'¡Toca una letra para aprenderla!',letters:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),examples:{A:'🍎 Avión',B:'🚂 Barco',C:'🐕 Casa',D:'🦕 Dino',E:'⭐ Estrella',F:'🍓 Fresa',G:'🐱 Gato',H:'🍦 Helado',I:'🦖 Iguana',J:'🦒 Jirafa',K:'🦘 Koala',L:'🦁 León',M:'🐒 Mono',N:'☁️ Nube',O:'🐻 Oso',P:'🐦 Pato',Q:'🧀 Queso',R:'🐸 Rana',S:'☀️ Sol',T:'🐢 Tortuga',U:'🦄 Unicornio',V:'🌿 Vaca',W:'🧇 Wafle',X:'🎸 Xilófono',Y:'🌿 Yuca',Z:'🦓 Zebra'},colors:['#FFB3BA','#BAFFC9','#BAE1FF','#FFFFBA','#E8BAFF','#FFD9BA'],render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div id="letter-display" class="letter-display hidden"></div><div class="alphabet-grid">${this.letters.map((l,i)=>`<button class="letter-btn activity-item" style="background:${this.colors[i%this.colors.length]}" onclick="Modules.abecedario.showLetter('${l}',${i})">${l}</button>`).join('')}</div></div>`},showLetter(letter,i){const ex=this.examples[letter];const color=this.colors[i%this.colors.length];const d=document.getElementById('letter-display');d.classList.remove('hidden');d.innerHTML=`<div class="letter-card pop-in" style="border-color:${color};background:${color}44"><div class="big-letter">${letter}</div><div class="letter-lowercase">${letter.toLowerCase()}</div><div class="letter-example">${ex}</div><button class="btn-primary-sm" onclick="DinoSpeech.speak('${letter}. ${ex}')"><i class="fas fa-volume-up"></i> ${letter} de ${ex.split(' ')[1]||ex}</button></div>`;d.scrollIntoView({behavior:'smooth'});DinoSpeech.updateAssistant(`¡La letra ${letter}! Como en ${ex}! 🌟`,5000);DinoSpeech.speak(`${letter}. ${ex}`);AppState.addStar()}},
+  pictogramas:{title:'🗣️ Pictogramas AAC',intro:'¡Toca las imágenes para comunicarte!',categories:{necesidades:[{emoji:'🍽️',label:'Comer'},{emoji:'💧',label:'Agua'},{emoji:'🚽',label:'Baño'},{emoji:'😴',label:'Dormir'},{emoji:'🤕',label:'Me duele'},{emoji:'🤗',label:'Abrazo'},{emoji:'🏠',label:'Casa'},{emoji:'🛑',label:'Parar'}],sentimientos:[{emoji:'😄',label:'Feliz'},{emoji:'😢',label:'Triste'},{emoji:'😠',label:'Enojado'},{emoji:'😨',label:'Asustado'},{emoji:'😌',label:'Calmado'},{emoji:'🤩',label:'Emocionado'},{emoji:'😩',label:'Cansado'},{emoji:'🤒',label:'Enfermo'}],acciones:[{emoji:'▶️',label:'Empezar'},{emoji:'⏹️',label:'Parar'},{emoji:'🔁',label:'Otra vez'},{emoji:'✋',label:'Esperar'},{emoji:'👉',label:'Quiero'},{emoji:'❌',label:'No quiero'},{emoji:'✅',label:'Sí'},{emoji:'🙏',label:'Por favor'}],lugares:[{emoji:'🏫',label:'Colegio'},{emoji:'🏠',label:'Casa'},{emoji:'🌳',label:'Parque'},{emoji:'🛒',label:'Tienda'},{emoji:'🏥',label:'Médico'},{emoji:'🚗',label:'Coche'},{emoji:'🍽️',label:'Comedor'},{emoji:'🛁',label:'Baño'}]},phrase:[],currentCat:'necesidades',render(){this.phrase=[];this.currentCat='necesidades';return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="picto-intro-box">💡 <strong>AAC:</strong> Toca pictogramas para construir frases. Simula los sistemas PECS usados en terapia.</div><div style="margin-top:12px"><strong style="font-size:.85rem;font-weight:800">📋 Mi frase:</strong><div class="picto-phrase-bar" id="picto-phrase"><span style="color:#aaa;font-size:.85rem">Toca los pictogramas...</span></div><div class="picto-actions" style="margin-top:8px"><button class="btn-primary-sm" onclick="Modules.pictogramas.speakPhrase()"><i class="fas fa-volume-up"></i> Decir</button><button class="btn-next" onclick="Modules.pictogramas.clearPhrase()"><i class="fas fa-trash"></i> Borrar</button></div></div><div class="picto-categories">${Object.keys(this.categories).map(c=>`<button class="picto-cat-btn ${c===this.currentCat?'active':''}" onclick="Modules.pictogramas.showCat('${c}',this)">${{necesidades:'🫧 Necesidades',sentimientos:'💚 Sentimientos',acciones:'👆 Acciones',lugares:'📍 Lugares'}[c]}</button>`).join('')}</div><div class="picto-grid" id="picto-grid">${this.renderCat('necesidades')}</div></div>`},renderCat(cat){return this.categories[cat].map((p,i)=>`<div class="picto-card activity-item delay-${Math.min(i+1,6)}" onclick="Modules.pictogramas.addToPhrase('${p.emoji}','${p.label}',this)"><div class="picto-emoji">${p.emoji}</div><div class="picto-label">${p.label}</div></div>`).join('')},showCat(cat,btn){this.currentCat=cat;document.querySelectorAll('.picto-cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('picto-grid').innerHTML=this.renderCat(cat)},addToPhrase(emoji,label,card){this.phrase.push({emoji,label});card.classList.add('selected');setTimeout(()=>card.classList.remove('selected'),600);this.updatePhraseBar();playClickSound();AppState.addStar()},updatePhraseBar(){const bar=document.getElementById('picto-phrase');if(!bar)return;if(this.phrase.length===0){bar.innerHTML='<span style="color:#aaa;font-size:.85rem">Toca los pictogramas...</span>';return}bar.innerHTML=this.phrase.map((p,i)=>`<div class="picto-phrase-item" onclick="Modules.pictogramas.removeFromPhrase(${i})">${p.emoji} <small>${p.label}</small></div>`).join('')},removeFromPhrase(i){this.phrase.splice(i,1);this.updatePhraseBar()},speakPhrase(){if(this.phrase.length===0)return;const text=this.phrase.map(p=>p.label).join('. ');DinoSpeech.speak(text);DinoSpeech.updateAssistant(`¡Dijiste: ${this.phrase.map(p=>p.emoji+p.label).join(' ')}! 🎉`,4000)},clearPhrase(){this.phrase=[];this.updatePhraseBar()}},
+  historias:{title:'📖 Historias Sociales',intro:'¡Aprendamos qué hacer en cada situación!',stories:[{title:'En el colegio',scenes:[{emoji:'🏫',text:'Llego al colegio por la mañana. Hay muchos niños y ruido.',hint:'¿Cómo me siento al llegar?'},{emoji:'👋',text:'Veo a mi maestra. Ella me saluda: "¡Buenos días!"',hint:'¿Qué digo yo?',options:['¡Buenos días!','Me voy corriendo','No digo nada'],correct:0},{emoji:'💺',text:'Entro a clase y me siento en mi sitio.',hint:'¡Muy bien!'},{emoji:'🖊️',text:'La maestra dice que empecemos. Escucho atentamente.',hint:''},{emoji:'⏰',text:'Suena la campana del recreo. ¡Hora de descansar!',hint:'¿Qué me gusta hacer en el recreo?'}]},{title:'Cuando me enojo',scenes:[{emoji:'😠',text:'Estoy jugando y algo no sale como yo quiero. Me enojo.',hint:'El enojo es normal.'},{emoji:'🚨',text:'Mi cuerpo avisa: el corazón late más rápido.',hint:'¿Reconoces estas señales?'},{emoji:'🛑',text:'Puedo hacer una pausa. Me digo: Para. Respira.',hint:'',options:['Grito y golpeo','Respiro hondo y me calmo','Me escapo'],correct:1},{emoji:'💨',text:'Respiro hondo 3 veces. 1... 2... 3...',hint:'Inténtalo ahora.'},{emoji:'😌',text:'Me siento más tranquilo. Puedo hablar de lo que me pasó.',hint:'¡Muy bien!'}]},{title:'Pedir lo que necesito',scenes:[{emoji:'🫙',text:'Quiero agua pero no sé cómo pedirla.',hint:'¿Qué puedo hacer?'},{emoji:'👁️',text:'Busco a un adulto de confianza.',hint:''},{emoji:'🗣️',text:'Le digo o señalo: "Agua, por favor."',hint:'',options:['Me quedo callado','Digo o señalo "agua por favor"','Lloro sin explicar'],correct:1},{emoji:'🙏',text:'El adulto me da el agua. Digo: Gracias.',hint:''},{emoji:'🌟',text:'¡Lo logré! Pedí lo que necesitaba.',hint:'¡Bravo!'}]}],currentStory:0,currentScene:0,render(){this.currentScene=0;return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div style="display:flex;flex-direction:column;gap:10px">${this.stories.map((s,i)=>`<button class="story-select-btn" onclick="Modules.historias.startStory(${i})"><span style="font-size:1.5rem">${['🏫','😠','🗣️'][i]}</span><div><div style="font-weight:800">${s.title}</div><div style="font-size:.78rem;color:var(--soft);font-weight:600">${s.scenes.length} escenas</div></div><i class="fas fa-chevron-right" style="color:var(--soft);margin-left:auto"></i></button>`).join('')}</div></div>`},startStory(i){this.currentStory=i;this.currentScene=0;this.renderScene()},renderScene(){const story=this.stories[this.currentStory];const scene=story.scenes[this.currentScene];const total=story.scenes.length;const content=document.getElementById('module-content');content.innerHTML=`<div class="module-activity"><div class="activity-header"><h2>${this.title}: ${story.title}</h2><p style="font-size:.85rem;font-weight:700;color:var(--soft)">Escena ${this.currentScene+1} de ${total}</p></div><div class="story-panel"><div class="story-scene-emoji">${scene.emoji}</div><div class="story-scene-text">${scene.text}</div>${scene.hint?`<div class="story-scene-hint">💭 ${scene.hint}</div>`:''}</div>${scene.options?`<div class="story-options">${scene.options.map((o,i)=>`<button class="story-opt" onclick="Modules.historias.checkOption(${i},${scene.correct})">${o}</button>`).join('')}</div>`:`<div style="display:flex;justify-content:space-between;margin-top:10px"><button class="btn-next" onclick="document.getElementById('module-content').innerHTML=Modules.historias.render()">← Elegir historia</button><button class="btn-primary-sm" onclick="Modules.historias.nextScene()">${this.currentScene<total-1?'Siguiente ➡️':'¡Terminé! 🎉'}</button></div>`}</div>`},checkOption(sel,cor){const btns=document.querySelectorAll('.story-opt');btns.forEach((b,i)=>{if(i===cor)b.classList.add('correct');else b.classList.add('wrong')});if(sel===cor){playSuccessSound();DinoSpeech.celebrate();AppState.addStar();setTimeout(()=>this.nextScene(),1500)}else{playErrorSound();DinoSpeech.updateAssistant(DinoSpeech.getRandom(DinoSpeech.tryAgain),3000);setTimeout(()=>this.nextScene(),2000)}},nextScene(){const story=this.stories[this.currentStory];if(this.currentScene<story.scenes.length-1){this.currentScene++;this.renderScene()}else{DinoSpeech.celebrate();AppState.addStar();document.getElementById('module-content').innerHTML=`<div class="module-activity" style="text-align:center;padding:30px 20px"><div style="font-size:5rem">🎉</div><h2 style="font-size:1.5rem;font-weight:900;margin:12px 0">¡Historia completada!</h2><p style="color:var(--soft);font-weight:600">"${story.title}"</p><button class="btn-primary" style="margin:20px auto" onclick="document.getElementById('module-content').innerHTML=Modules.historias.render()">← Elegir otra historia</button></div>`}}},
+  autorregulacion:{title:'🧘 Autorregulación',intro:'¡Herramientas para cuando nos sentimos muy activados!',render(){return`<div class="module-activity"><div class="activity-header"><h2>${this.title}</h2><p class="activity-intro">${this.intro}</p></div><div class="auto-tabs"><button class="auto-tab active" onclick="Modules.autorregulacion.showTab('respiracion',this)">🌬️ Respiración</button><button class="auto-tab" onclick="Modules.autorregulacion.showTab('sensorial',this)">🤲 Sensorial</button><button class="auto-tab" onclick="Modules.autorregulacion.showTab('calma',this)">💚 Mi caja de calma</button><button class="auto-tab" onclick="Modules.autorregulacion.showTab('termometro',this)">🌡️ ¿Cómo estoy?</button></div><div id="auto-content">${this.renderTab('respiracion')}</div></div>`},showTab(tab,btn){document.querySelectorAll('.auto-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('auto-content').innerHTML=this.renderTab(tab)},renderTab(tab){if(tab==='respiracion')return`<div class="breathing-box"><h3 style="font-size:1rem;font-weight:800">🌬️ Respiración de tortuga</h3><div class="breathing-circle" id="breath-circle" onclick="Modules.autorregulacion.startBreath()">🐢</div><div class="breathing-label" id="breath-label">Toca para empezar</div><div class="breathing-steps">Inhala 4 seg → Mantén 4 seg → Exhala 4 seg</div></div>`;if(tab==='sensorial')return`<div style="display:flex;flex-direction:column;gap:10px">${[{icon:'🎵',title:'Escuchar música suave',desc:'Pon tu canción favorita y cierra los ojos 30 segundos'},{icon:'🤲',title:'Apretar y soltar',desc:'Aprieta manos en puño 5 segundos, abre y relaja'},{icon:'💧',title:'Agua fresca en muñecas',desc:'Activa el nervio vago para calmar el sistema nervioso'},{icon:'🧊',title:'Objeto de textura favorita',desc:'Toca tu objeto sensorial y descríbelo en tu mente'},{icon:'👃',title:'Oler algo reconfortante',desc:'Un olor familiar (vainilla, lavanda) activa la calma'},{icon:'🏃',title:'Movimiento regulador',desc:'Saltar 10 veces, columpio, correr en el patio'}].map(s=>`<div class="auto-strategy-card" onclick="DinoSpeech.speak('${s.title}. ${s.desc}')"><div class="auto-icon">${s.icon}</div><div class="auto-info"><h4>${s.title}</h4><p>${s.desc}</p></div></div>`).join('')}</div>`;if(tab==='calma')return`<div style="display:flex;flex-direction:column;gap:10px">${[{icon:'📦',title:'Caja de calma',desc:'Una caja con tus objetos especiales: texturas, olores, luces'},{icon:'🎨',title:'Mandalas o colorear',desc:'Dibujar activa la mente creativa y relaja'},{icon:'🎵',title:'Lista de música tranquila',desc:'Canciones que te hacen sentir seguro'},{icon:'📚',title:'Mi libro favorito',desc:'Un cuento conocido que ya sabes de memoria'},{icon:'🧸',title:'Peluche especial',desc:'Tu peluche de siempre, el que te acompaña'},{icon:'💜',title:'Mis personas seguras',desc:'Recuerda a quién puedes pedir ayuda'}].map(s=>`<div class="auto-strategy-card"><div class="auto-icon">${s.icon}</div><div class="auto-info"><h4>${s.title}</h4><p>${s.desc}</p></div></div>`).join('')}</div>`;if(tab==='termometro')return`<div style="display:flex;flex-direction:column;gap:8px">${[{level:5,emoji:'🌋',label:'Nivel 5 — Muy activado',desc:'Crisis, no puedo parar.',color:'#FF6B6B',action:'Ir al rincón de calma AHORA'},{level:4,emoji:'😤',label:'Nivel 4 — Muy enojado',desc:'Mucho enojo, difícil controlar.',color:'#FF9E7A',action:'Respirar + pedir ayuda'},{level:3,emoji:'😟',label:'Nivel 3 — Preocupado',desc:'Nervioso, algo está mal.',color:'#FDCB6E',action:'Usa una estrategia de calma'},{level:2,emoji:'😐',label:'Nivel 2 — Un poco molesto',desc:'Puedo manejarlo con ayuda.',color:'#BAFFC9',action:'Avisar cómo te sientes'},{level:1,emoji:'😌',label:'Nivel 1 — Tranquilo',desc:'Me siento bien y seguro.',color:'#7BC67E',action:'¡Perfecto para aprender!'}].map(t=>`<div style="background:${t.color}33;border:3px solid ${t.color};border-radius:var(--r-md);padding:12px 16px;cursor:pointer;transition:var(--tr)" onclick="DinoSpeech.speak('${t.label}. ${t.desc} ${t.action}');AppState.addStar()"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:2rem">${t.emoji}</span><div><div style="font-weight:800;font-size:.9rem">${t.label}</div><div style="font-size:.78rem;color:#555;font-weight:600">${t.desc}</div><div style="font-size:.75rem;font-weight:700;color:${t.color.replace('33','')};margin-top:4px">→ ${t.action}</div></div></div></div>`).join('')}</div>`;return''},_breathTimer:null,startBreath(){clearInterval(this._breathTimer);const circle=document.getElementById('breath-circle');const label=document.getElementById('breath-label');if(!circle||!label)return;const phases=[{text:'Inhala... 🌬️',expand:true,dur:4000},{text:'Mantén... ⏸️',expand:true,dur:4000},{text:'Exhala... 😮‍💨',expand:false,dur:4000},{text:'Descansa ✨',expand:false,dur:2000}];let p=0;const next=()=>{const ph=phases[p%phases.length];label.textContent=ph.text;if(ph.expand)circle.classList.add('expand');else circle.classList.remove('expand');p++;if(p>16){clearInterval(this._breathTimer);label.textContent='¡Muy bien! 🌟';circle.classList.remove('expand');DinoSpeech.celebrate();AppState.addStar();return}this._breathTimer=setTimeout(next,ph.dur)};next();DinoSpeech.updateAssistant('¡Respira con Dino! Inhala... Mantén... Exhala... 🌬️',15000)}}
+};
+
+/* SETTINGS */
+function openSettings(){document.getElementById('settings-modal').classList.remove('hidden');playClickSound()}
+function closeSettings(){document.getElementById('settings-modal').classList.add('hidden')}
+function setTheme(t){AppSettings.theme=t;document.body.className=document.body.className.replace(/theme-\w+/g,'').replace(/font-\w+/g,'').trim();if(t!=='default')document.body.classList.add(`theme-${t}`);if(AppSettings.fontSize!=='medium')document.body.classList.add(`font-${AppSettings.fontSize}`);if(AppSettings.calmMode)document.body.classList.add('calm-mode');document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));playClickSound()}
+function setVolume(v){AppSettings.volume=parseInt(v)}
+function setFontSize(s){AppSettings.fontSize=s;document.body.classList.remove('font-small','font-medium','font-large');if(s!=='medium')document.body.classList.add(`font-${s}`);document.querySelectorAll('.font-options button').forEach(b=>b.classList.toggle('active',b.textContent.includes(s==='small'?'pequeño':s==='large'?'grande':'mediano')));playClickSound()}
+function toggleAnimations(on){AppSettings.animations=on;document.body.style.setProperty('--animation-play',on?'running':'paused')}
+function toggleCalmMode(on){AppSettings.calmMode=on;document.body.classList.toggle('calm-mode',on);DinoSpeech.updateAssistant(on?'Modo calma activado 😌':'¡De vuelta a aprender! 🌟',6000)}
+
+/* NAV */
+function setNav(btn,sec){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');playClickSound();const msgs={home:'¡Elige un módulo para empezar! 🌟',progress:`¡Tienes ${AppState.stars} estrellas! ¡Sigue así! ⭐`,profile:`¡Hola ${AppState.childName}! ¡Eres genial! 🦕💚`};DinoSpeech.updateAssistant(msgs[sec]||'¡Exploremos! 🌟',5000)}
+
+/* FAMILIA */
+function openFamilia(){document.getElementById('familia-modal').classList.remove('hidden');renderCompetenciasTab();if(AppState.ageGroup){document.querySelectorAll('#tab-edad .age-filter-btn').forEach(b=>{if(b.textContent.trim().includes(AppState.ageGroup.split('-')[0]))b.click()})}}
+function closeFamilia(){document.getElementById('familia-modal').classList.add('hidden')}
+function showFamiliaTab(tab,btn){document.querySelectorAll('.familia-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.familia-section').forEach(s=>s.classList.remove('active'));document.getElementById(`tab-${tab}`).classList.add('active')}
+function filterAge(btn,age){document.querySelectorAll('.age-filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#edad-accordion .accordion-item').forEach(item=>{item.style.display=(age==='all'||item.dataset.ages===age)?'':'none'})}
+function toggleAccordion(btn){btn.classList.toggle('open');btn.nextElementSibling.classList.toggle('open')}
+
+/* SENSORY BREAK */
+function openSensoryBreak(){document.getElementById('sensory-break').classList.add('active');DinoSpeech.speak('Vamos a hacer una pausa. Respira despacio.')}
+function closeSensoryBreak(){document.getElementById('sensory-break').classList.remove('active');clearTimeout(window._breathTimer);DinoSpeech.updateAssistant('¡Muy bien! ¿Listo para seguir aprendiendo? 🌟',4000)}
+let _breathPhase=0,_breathTimer=null;
+function startBreathing(){clearTimeout(_breathTimer);const c=document.getElementById('breathing-circle'),g=document.getElementById('breathing-guide');if(!c||!g)return;const phases=['Inhala... 🌬️','Mantén... ⏸️','Exhala... 😮‍💨','Descansa ✨'];let p=0;const next=()=>{g.textContent=phases[p%4];c.style.transform=p%4<2?'scale(1.4)':'scale(1)';p++;if(p>12){g.textContent='¡Muy bien! ¿Mejor ahora? 💚';return}_breathTimer=setTimeout(next,4000)};next()}
+
+/* WELCOME ROTATION */
+const welcomeMessages=["¡Hola! Soy <strong>Dino</strong> 🦕<br/>¡Vamos a aprender juntos!","¡Bienvenido! 🌈<br/>¡Esta es tu app de aprendizaje!","¡Pon tu nombre y empezamos! 🌟<br/>¡Va a ser divertido!"];
+let _msgIdx=0;
+function rotateBubble(){_msgIdx=(_msgIdx+1)%welcomeMessages.length;const el=document.getElementById('welcome-text');if(el){el.style.opacity='0';setTimeout(()=>{el.innerHTML=welcomeMessages[_msgIdx];el.style.opacity='1';el.style.transition='opacity .5s'},300)}}
+
+/* CLOSE ON OUTSIDE CLICK / ESC */
+document.addEventListener('click',e=>{if(e.target===document.getElementById('module-modal'))closeModule();if(e.target===document.getElementById('settings-modal'))closeSettings();if(e.target===document.getElementById('familia-modal'))closeFamilia();if(e.target===document.getElementById('ficha-modal'))document.getElementById('ficha-modal').classList.add('hidden');if(e.target===document.getElementById('tutor-modal'))document.getElementById('tutor-modal').classList.add('hidden')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModule();closeSettings();closeFamilia();document.getElementById('ficha-modal').classList.add('hidden');document.getElementById('tutor-modal').classList.add('hidden')}});
+document.addEventListener('touchstart',e=>{if(e.target.closest('.module-card,.btn-primary,.picto-card')&&'vibrate' in navigator)navigator.vibrate(30)},{passive:true});
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  AppState.load();
+  setInterval(rotateBubble,4000);
+  if(AppState.childName){const ni=document.getElementById('child-name');if(ni)ni.value=AppState.childName}
+  if(AppState.ageGroup){let age=AppState.ageGroup;let lv=AppState.level;document.querySelectorAll('.age-btn').forEach(b=>{if(b.dataset.age===age)b.classList.add('selected')});document.querySelectorAll('.level-btn').forEach(b=>{if(parseInt(b.dataset.level)===lv)b.classList.add('selected')});selectedAge=age;selectedLevel=lv}
+  console.log('%c🦕 DinoAprende TEA v2','color:#7BC67E;font-size:18px;font-weight:bold;');
+});
+</script>
+</body>
+</html>
